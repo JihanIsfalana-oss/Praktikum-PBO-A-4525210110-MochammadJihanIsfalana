@@ -5,8 +5,8 @@ spring:
     name: admin-service
   datasource:
     url: jdbc:mysql://localhost:3306/admin_db
-    username: ${DB_USER:root}
-    password: ${DB_PASSWORD:}
+    username: ${ADMIN_DB_USER:admin_service}
+    password: ${ADMIN_DB_PASSWORD:}
   jpa:
     hibernate:
       ddl-auto: none
