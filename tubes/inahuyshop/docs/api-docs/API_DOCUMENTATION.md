@@ -1,4 +1,4 @@
-# Dokumentasi API - InahuyShop (Admin Service)
+# Dokumentasi API - InahuyShop (Inahuy Shop API)
 
 Dokumentasi API untuk **Tugas Besar Praktikum PBO A** pada aplikasi layanan HTTP Request **InahuyShop** (_Ecommerce Product Digital_).
 
@@ -6,11 +6,11 @@ Dokumentasi API untuk **Tugas Besar Praktikum PBO A** pada aplikasi layanan HTTP
 
 ## 1. Konfigurasi Environment
 
-Sebelum menjalankan pengujian API melalui Postman, pastikan environment **Admin Service** telah diimpor dan diaktifkan dengan variabel berikut:
+Sebelum menjalankan pengujian API melalui Postman, pastikan environment **Inahuy Shop API** telah diimpor dan diaktifkan dengan variabel berikut:
 
 | Variabel           | Nilai Default           | Keterangan                                                         |
 | :----------------- | :---------------------- | :----------------------------------------------------------------- |
-| `baseUrl`          | `http://localhost:8081` | URL utama untuk mengakses layanan Admin Service.                   |
+| `baseUrl`          | `http://localhost:8081` | URL utama untuk mengakses layanan Inahuy Shop API.                   |
 | `prodEbook`        | `1`                     | ID contoh produk dengan tipe e-book (`PDF_READ`).                  |
 | `prodTemplate`     | `5`                     | ID contoh produk dengan tipe template (`DOWNLOAD_ZIP`).            |
 | `prodInactive`     | `7`                     | ID contoh produk berstatus tidak aktif (`INACTIVE`).               |
@@ -131,6 +131,6 @@ Endpoint ini berfungsi untuk menampilkan seluruh daftar produk digital yang ters
 ## 3. Cara Menjalankan Pengujian di Postman
 
 1. Impor file `Tubes_InahuyShop_Ecommerce_Product_Digital.postman_collection.json` ke dalam Postman.
-2. Impor file `Admin_Service.postman_environment.json` dan pilih **Admin Service** pada menu dropdown environment di pojok kanan atas.
-3. Pastikan server backend **Admin Service** sudah berjalan pada port `8081`.
+2. Impor file `Admin_Service.postman_environment.json` dan pilih **Inahuy Shop API** pada menu dropdown environment di pojok kanan atas.
+3. Pastikan server backend **Inahuy Shop API** sudah berjalan pada port `8081`.
 4. Jalankan request `all-products` secara manual atau melalui **Collection Runner**.
