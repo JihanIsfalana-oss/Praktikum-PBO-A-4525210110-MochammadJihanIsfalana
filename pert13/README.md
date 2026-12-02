@@ -1,197 +1,516 @@
-# Praktikum Sesi 13 — Menelusuri dan Memodifikasi Aplikasi Laravel 13
+# Praktikum PBO A — Pertemuan 13
 
-**Sub-CPMK-P9 — Mahasiswa mampu menelusuri, menjalankan, dan memodifikasi aplikasi Laravel 13 dan Spring Boot 4.1. (P3, C4)**
+## Identitas
 
-**Keterkaitan teori:** Pertemuan 14 — OOP dalam Laravel 13  
-**Durasi:** 170 menit (1 SKS praktikum) · **Bobot:** 7% dari nilai praktikum  
-**Bahasa:** PHP (Laravel 13)
+- **Nama:** Mochammad Jihan Isfalana
+- **NPM:** 4525210110
+- **Kelas:** A
+- **Judul:** Menelusuri dan Memodifikasi Aplikasi Laravel
 
-> Versi cetak modul ini: [`Modul-Praktikum-13-menelusuri-dan-memodifikasi-aplikasi-laravel-13.docx`](Modul-Praktikum-13-menelusuri-dan-memodifikasi-aplikasi-laravel-13.docx). Kerangka kode: [`starter/`](starter/).
+## 1. Panduan instalasi
 
----
+Proyek Laravel berada di `after/PerpustakaanUnivPancasilaApp`. Pastikan PHP
+8.3 atau lebih baru, Composer, MySQL Server, dan ekstensi `pdo_mysql` PHP
+tersedia. Jalankan MySQL, lalu buat database kosong terlebih dahulu, misalnya:
 
-## A. Tujuan sesi
+```sql
+CREATE DATABASE perpustakaan_up;
+```
 
-1. Menjalankan proyek Laravel dan memahami alur satu permintaan HTTP.
-2. Menunjuk letak setiap konsep OOP yang telah dipelajari di dalam kode framework.
-3. Menambah satu fitur kecil yang menyentuh seluruh lapisan aplikasi.
-4. Membandingkan struktur Laravel dengan hasil refactoring Anda sendiri pada sesi 12.
+Jalankan perintah berikut dari PowerShell, dari root repository:
 
-## B. Alat dan bahan
-
-- Laravel 13 sudah terpasang (tugas sesi 12). PHP 8.3–8.5 dan Composer.
-- Proyek starter Sistem Perpustakaan versi Laravel yang disediakan dosen.
-- Basis data SQLite (paling sederhana) atau MySQL/MariaDB.
-
-## C. Berkas starter
-
-Salin ke folder tugas Anda; **jangan** menyunting berkas aslinya. Setiap komentar `TODO` harus Anda lengkapi sendiri — kode yang disalin dari sumber lain akan terlihat pada sesi demo.
-
-| Berkas | Keterangan |
-|---|---|
-| `studi-kasus/perpustakaan/03-laravel/` | Proyek Laravel Sistem Perpustakaan yang sudah berjalan. |
-| `starter/lembar-penelusuran.md` | Tabel kosong yang harus Anda isi dengan nama berkas dan nomor baris. |
-| `starter/TODO-fitur-bahasa.md` | Rincian fitur yang harus Anda tambahkan, dengan daftar berkas yang perlu disentuh. |
-
-## D. Langkah kerja
-
-Kerjakan berurutan. Jangan melanjutkan ke langkah berikutnya sebelum checkpoint terpenuhi.
-
-### Langkah 1 — Menjalankan proyek
-
-- Salin proyek starter, pasang dependensinya, siapkan berkas .env, dan jalankan migrasi beserta seeder.
-
-**Terminal**
-
-```bash
-cd studi-kasus/perpustakaan/03-laravel
+```powershell
+cd .\pert13\after\PerpustakaanUnivPancasilaApp
 composer install
-cp .env.example .env
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+Pastikan nilai `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, dan
+`DB_PASSWORD` di `.env` sesuai konfigurasi MySQL lokal Anda. Contoh pada
+`.env.example` menggunakan database `perpustakaan_up`, user `root`, dan
+password kosong; ganti nilainya bila berbeda. Lalu jalankan:
+
+```powershell
 php artisan key:generate
-touch database/database.sqlite
 php artisan migrate --seed
+```
+
+[`config/database.php`](after/PerpustakaanUnivPancasilaApp/config/database.php)
+menyediakan konfigurasi koneksi MySQL. `.env.example` sudah memilih MySQL
+sebagai koneksi default.
+Seeder menyediakan data contoh pengguna, kategori, penerbit, buku, dan
+peminjaman.
+
+## 2. Panduan menjalankan Laravel
+
+Dari folder proyek Laravel yang sama:
+
+```powershell
 php artisan serve
 ```
 
-> **Checkpoint —** Membuka http://localhost:8000/api/buku menampilkan daftar buku dalam bentuk JSON.
+Server berjalan di `http://127.0.0.1:8000`. Endpoint API memiliki awalan
+`/api`, sesuai konfigurasi routing pada
+[`bootstrap/app.php`](after/PerpustakaanUnivPancasilaApp/bootstrap/app.php).
 
-### Langkah 2 — Mengisi lembar penelusuran
+## 3. Source route API
 
-- Salin lembar-penelusuran.md ke sesi-13/. Isi kolom "berkas" dan "baris" untuk setiap konsep OOP:
-- pewarisan, enkapsulasi, trait, enum, relasi objek, exception, interface sebagai kontrak, dependency injection, dan collections.
-- JANGAN menyalin dari modul. Tulis nomor baris yang benar-benar Anda temukan di proyek ini.
+Semua deklarasi API terdapat di
+[`routes/api.php`](after/PerpustakaanUnivPancasilaApp/routes/api.php).
+Laravel menambahkan prefix `/api` secara otomatis.
 
-> **Checkpoint —** Lembar penelusuran terisi lengkap dengan nomor baris yang bisa diverifikasi.
+| Method | Endpoint | Akses | Fungsi |
+|---|---|---|---|
+| POST | `/api/login` | Publik | Membuat token Sanctum |
+| GET | `/api/books` | Publik | Daftar buku; mendukung pencarian `?search=Laravel` |
+| GET | `/api/books/{book}` | Publik | Detail satu buku |
+| GET | `/api/user` | Bearer token | Data pengguna yang sedang masuk |
+| POST | `/api/logout` | Bearer token | Menghapus token aktif |
+| POST | `/api/books` | Bearer token | Menambah buku |
+| PUT | `/api/books/{book}` | Bearer token | Memperbarui buku |
+| DELETE | `/api/books/{book}` | Bearer token | Menghapus buku |
+| GET | `/api/borrowings` | Bearer token | Daftar peminjaman |
+| POST | `/api/borrowings` | Bearer token | Mencatat peminjaman |
+| GET | `/api/borrowings/{borrowing}` | Bearer token | Detail peminjaman |
 
-### Langkah 3 — Menelusuri alur satu permintaan HTTP
+Logika endpoint ada pada
+[`AuthController.php`](after/PerpustakaanUnivPancasilaApp/app/Http/Controllers/Api/AuthController.php),
+[`BookController.php`](after/PerpustakaanUnivPancasilaApp/app/Http/Controllers/Api/BookController.php),
+dan [`BorrowingController.php`](after/PerpustakaanUnivPancasilaApp/app/Http/Controllers/Api/BorrowingController.php).
 
-- Telusuri GET /api/buku/{isbn} dari routes/api.php sampai respons JSON kembali.
-- Tuliskan urutannya di sesi-13/alur-request.md, sebutkan setiap berkas yang dilewati.
-- Aktifkan pencatatan query untuk melihat SQL yang sesungguhnya dijalankan, lalu salin ke berkas yang sama.
+## 4. Pengujian dan dokumentasi API menggunakan Postman
 
-**Terminal**
+Bagian ini menjelaskan cara menguji endpoint dan menyiapkan dokumentasi API
+melalui Postman. Respons di bawah adalah **hasil yang diharapkan berdasarkan
+source code**; jalankan request sendiri untuk memperoleh hasil aktual dan
+screenshot sebagai bukti praktikum.
 
-```bash
-php artisan tinker
->>> \DB::enableQueryLog();
->>> App\Models\Buku::where("tahun", ">", 2024)->get();
->>> \DB::getQueryLog();
+### 4.1 Persiapan
+
+1. Pastikan MySQL aktif, database sudah dimigrasi dan di-seed, serta Laravel
+   berjalan dengan `php artisan serve`.
+2. Buka Postman, buat **Environment** bernama `Laravel Perpustakaan - Local`.
+   Tambahkan variabel berikut:
+
+   | Variable | Initial value | Current value |
+   |---|---|---|
+   | `base_url` | `http://127.0.0.1:8000` | `http://127.0.0.1:8000` |
+   | `token` | kosong | kosong |
+   | `book_id` | kosong | kosong |
+   | `borrowing_id` | kosong | kosong |
+
+   Pilih environment tersebut dari pemilih environment Postman. `token`,
+   `book_id`, dan `borrowing_id` akan diisi otomatis oleh test script setelah
+   request terkait berhasil.
+3. Buat Collection bernama **Praktikum 13 - API Perpustakaan** dengan
+   description: `Pengujian REST API aplikasi perpustakaan Laravel 13. Base URL: {{base_url}}. Jalankan hanya pada database lokal untuk praktikum.`
+4. Di pengaturan Authorization collection, pilih **Bearer Token** dan isi
+   `{{token}}`. Request login dan endpoint publik dapat menggunakan **No Auth**
+   pada tingkat request. Pastikan setiap request memakai header
+   `Accept: application/json`; untuk body JSON pilih **Body > raw > JSON**.
+
+### 4.2 Buat request dan uji endpoint
+
+Buat folder **Autentikasi**, **Buku**, dan **Peminjaman** di collection.
+Atur URL dengan `{{base_url}}`, misalnya
+`{{base_url}}/api/books`. Tambahkan setiap request sesuai tabel berikut.
+
+| Folder | Method dan URL | Authorization | Hasil yang diuji |
+|---|---|---|---|
+| Autentikasi | `POST {{base_url}}/api/login` | No Auth | Kredensial benar: **200**, `success: true`, token tersedia di `data.access_token`. Email/password tidak cocok: **401**; field wajib tidak valid/kosong: **422**. |
+| Autentikasi | `GET {{base_url}}/api/user` | Bearer `{{token}}` | **200** dan respons berisi pengguna yang sesuai dengan token. Tanpa token: **401**. |
+| Autentikasi | `POST {{base_url}}/api/logout` | Bearer `{{token}}` | **200**, `success: true`; token yang dipakai untuk logout menjadi tidak berlaku. Jalankan terakhir. |
+| Buku | `GET {{base_url}}/api/books` | No Auth | **200**, `success: true`, `data` berupa daftar buku. |
+| Buku | `GET {{base_url}}/api/books?search=Laravel` | No Auth | **200**; daftar hasil pencarian judul, penulis, atau kode buku. |
+| Buku | `GET {{base_url}}/api/books/1` | No Auth | **200** dan data buku beserta relasi kategori/penerbit. ID tidak ada: **404**. |
+| Buku | `POST {{base_url}}/api/books` | Bearer `{{token}}` | **201** dan buku baru tersimpan. Data wajib yang tidak valid: **422**. |
+| Buku | `PUT {{base_url}}/api/books/{{book_id}}` | Bearer `{{token}}` | **200** dan data buku telah diperbarui. |
+| Buku | `DELETE {{base_url}}/api/books/{{book_id}}` | Bearer `{{token}}` | **200** dan pesan buku berhasil dihapus. Jalankan setelah pengujian GET/PUT buku uji. |
+| Peminjaman | `GET {{base_url}}/api/borrowings` | Bearer `{{token}}` | **200** dan `data` berupa daftar peminjaman. |
+| Peminjaman | `POST {{base_url}}/api/borrowings` | Bearer `{{token}}` | **201**; validasi gagal atau stok tidak cukup: **422**. |
+| Peminjaman | `GET {{base_url}}/api/borrowings/1` | Bearer `{{token}}` | **200** dan detail peminjaman dengan item buku. ID tidak ada: **404**. |
+
+### 4.3 Body request
+
+**Login** — gunakan akun seeder lokal:
+
+```json
+{
+  "email": "admin@univpancasila.ac.id",
+  "password": "password123"
+}
 ```
 
-> **Checkpoint —** alur-request.md memuat minimal enam tahap dan satu contoh SQL yang dihasilkan Eloquent.
+**Tambah buku** — gunakan kategori dan penerbit yang tersedia di database hasil
+seeder. `{{$timestamp}}` adalah dynamic variable Postman agar kode dan ISBN
+berbeda pada setiap percobaan:
 
-### Langkah 4 — Menambahkan fitur: kolom bahasa
-
-- Ikuti TODO-fitur-bahasa.md. Fitur ini kecil, tetapi menyentuh seluruh lapisan:
-  1. Migration baru untuk menambah kolom bahasa.
-  2. Tambahkan bahasa ke $fillable pada Model.
-  3. Tambahkan aturan validasi pada Form Request.
-  4. Pastikan bahasa muncul pada respons API.
-  5. Tambahkan satu query scope: scopeBerbahasa($query, $bahasa).
-- Jalankan migrasi dan uji lewat curl atau Postman.
-
-**Terminal**
-
-```bash
-php artisan make:migration tambah_kolom_bahasa_ke_tabel_buku
-php artisan migrate
-curl -X POST http://localhost:8000/api/buku -H "Content-Type: application/json" -d '{"isbn":"978-602-1234-56-7","judul":"Uji","penulis":"X","tahun":2026,"jumlah_eksemplar":2,"bahasa":"id"}'
+```json
+{
+  "category_id": 1,
+  "publisher_id": 1,
+  "kode_buku": "UJI-{{$timestamp}}",
+  "isbn": "978-602-{{$timestamp}}",
+  "judul": "Buku Uji Praktikum",
+  "penulis": "Penulis Uji",
+  "tahun_terbit": "2026",
+  "lokasi_rak": "Rak Uji Postman",
+  "stok_total": 2,
+  "stok_tersedia": 2,
+  "sinopsis": "Data uji dari Postman"
+}
 ```
 
-> **Checkpoint —** POST tanpa kolom bahasa ditolak dengan pesan validasi; POST dengan bahasa berhasil dan nilainya muncul di respons.
+**Perbarui buku** — `PUT /api/books/{{book_id}}` menerima data parsial:
 
-### Langkah 5 — Membuat custom exception dengan render()
+```json
+{
+  "lokasi_rak": "Rak Uji Postman - Diperbarui"
+}
+```
 
-- Buat BukuTidakBolehDipinjamException yang membawa isbn dan alasan.
-- Lengkapi method render() sehingga mengembalikan HTTP 422 beserta data penyebabnya.
-- Bandingkan dengan exception yang Anda buat sendiri pada sesi 10 — strukturnya nyaris sama.
+**Catat peminjaman** — sesuaikan `user_id` dan `book_id` dengan data yang ada
+di database hasil seeder. Request ini mengurangi `stok_tersedia`; gunakan
+database lokal praktikum dan pastikan stok cukup:
 
-> **Checkpoint —** Meminjam buku berstatus rusak menghasilkan respons 422 dengan isbn dan alasan di badan respons.
+```json
+{
+  "user_id": 6,
+  "tanggal_pinjam": "2030-01-01",
+  "tanggal_jatuh_tempo": "2030-01-08",
+  "catatan": "Uji endpoint melalui Postman",
+  "items": [
+    {
+      "book_id": 1,
+      "jumlah": 1
+    }
+  ]
+}
+```
 
-### Langkah 6 — Membuktikan Service Container bekerja
+### 4.4 Tambahkan assertion pada tab Scripts > Post-response
 
-- Buka Service Provider yang mengikat BookRepository ke EloquentBookRepository.
-- Buat implementasi kedua: InMemoryBookRepository (boleh sederhana). Ubah binding-nya ke implementasi baru itu.
-- Jalankan ulang aplikasi. Amati bahwa Controller dan Service TIDAK BERUBAH sama sekali.
-- Kembalikan binding ke Eloquent. Catat pengalaman ini di sesi-13/container.md.
+Tambahkan script berikut pada request login agar test memeriksa respons dan
+menyimpan token secara otomatis ke environment:
 
-> **Checkpoint —** Mengganti satu baris di Service Provider mengubah sumber data seluruh aplikasi.
+```javascript
+pm.test("Login berhasil dan token tersedia", function () {
+    pm.response.to.have.status(200);
+    const body = pm.response.json();
+    pm.expect(body.success).to.eql(true);
+    pm.expect(body.data.access_token).to.be.a("string").and.not.empty;
+    pm.environment.set("token", body.data.access_token);
+});
+```
 
-### Langkah 7 — Membandingkan dengan kode Anda sendiri
+Untuk request **POST buku**, gunakan assertion ini agar ID buku hasil create
+disimpan untuk request GET, PUT, dan DELETE:
 
-- Buat sesi-13/perbandingan-dengan-punya-saya.md.
-- Bandingkan LibraryService hasil sesi 12 dengan PeminjamanService di Laravel. Apa yang mirip? Apa yang berbeda?
-- Bandingkan pula perakitan objek di App Anda dengan Service Provider Laravel.
+```javascript
+pm.test("Buku berhasil dibuat", function () {
+    pm.response.to.have.status(201);
+    const body = pm.response.json();
+    pm.expect(body.success).to.eql(true);
+    pm.expect(body.data.id).to.exist;
+    pm.environment.set("book_id", body.data.id);
+});
+```
 
-> **Checkpoint —** Dokumen memuat minimal tiga kemiripan dan dua perbedaan yang konkret.
+Untuk **GET buku**, **GET daftar peminjaman**, atau request sukses lain, cek
+status dan bentuk respons sesuai endpoint:
 
-## E. Latihan mandiri di lab
+```javascript
+pm.test("Respons API berhasil", function () {
+    pm.response.to.have.status(200);
+    const body = pm.response.json();
+    pm.expect(body.success).to.eql(true);
+    pm.expect(body).to.have.property("data");
+});
+```
 
-_Dikerjakan bila langkah kerja selesai lebih awal. Tidak wajib, tetapi menambah nilai pada aspek penerapan konsep._
+Endpoint `GET /api/user` mengembalikan objek pengguna secara langsung, bukan
+format `success` dan `data`. Gunakan assertion khusus berikut:
 
-1. Tambahkan satu Middleware yang menolak permintaan bila header X-Anggota-Aktif tidak bernilai true. Amati bahwa Laravel yang memanggil method handle() Anda, bukan sebaliknya.
-2. Ubah satu query yang menimbulkan masalah N+1 menjadi eager loading dengan with(). Bandingkan jumlah query pada log sebelum dan sesudah.
+```javascript
+pm.test("Token dikenali dan data pengguna dikembalikan", function () {
+    pm.response.to.have.status(200);
+    const body = pm.response.json();
+    pm.expect(body).to.have.property("id");
+    pm.expect(body).to.have.property("email");
+});
+```
 
-## F. Tugas rumah
+Pada **POST peminjaman**, simpan ID hasil transaksi untuk request detail:
 
-1. Lengkapi lembar penelusuran sampai seluruh baris terisi — ini menjadi separuh bahan Tugas 5 pada mata kuliah teori.
-2. Persiapan sesi 14: buat proyek Spring Boot 4.1 lewat start.spring.io (Maven, Java 25, Spring Web, Spring Data JPA, H2, Validation) dan pastikan ./mvnw spring-boot:run berhasil. Selesaikan SEBELUM sesi 14.
+```javascript
+pm.test("Peminjaman berhasil dibuat", function () {
+    pm.response.to.have.status(201);
+    const body = pm.response.json();
+    pm.expect(body.success).to.eql(true);
+    pm.environment.set("borrowing_id", body.data.id);
+});
+```
 
-## G. Luaran yang dikumpulkan
+Ganti URL request detail menjadi
+`{{base_url}}/api/borrowings/{{borrowing_id}}`. Untuk request **PUT** dan
+**DELETE** buku, periksa status **200** dan `success: true`. Untuk menguji
+validasi, kirim POST buku tanpa salah satu field wajib, lalu pastikan status
+**422** dan respons memiliki object `errors`. Untuk menguji autentikasi,
+jalankan salah satu endpoint terlindungi dengan Authorization **No Auth** dan
+pastikan status **401**.
 
-Seluruh luaran diserahkan melalui repositori Git pribadi Anda, dengan riwayat commit yang menunjukkan proses pengerjaan — bukan satu commit tunggal di akhir.
+Simpan pengujian negatif sebagai request terpisah (misalnya di folder
+**Skenario negatif**) agar respons **401/422** memang dianggap hasil yang
+diharapkan, bukan kegagalan request sukses. Pada request login dengan
+kredensial salah, assertion yang sesuai adalah:
 
-| Berkas / folder | Keterangan |
-|---|---|
-| `sesi-13/lembar-penelusuran.md` | Pemetaan konsep OOP ke berkas dan nomor baris. |
-| `sesi-13/alur-request.md` | Penelusuran alur HTTP dan contoh SQL yang dihasilkan. |
-| `Proyek Laravel dengan fitur bahasa` | Migration, Model, Form Request, scope, dan respons yang sudah diperbarui. |
-| `Custom exception dengan render()` | Menghasilkan HTTP 422. |
-| `sesi-13/container.md dan perbandingan-dengan-punya-saya.md` | Catatan percobaan Service Container dan perbandingan dengan kode sendiri. |
+```javascript
+pm.test("Kredensial salah ditolak", function () {
+    pm.response.to.have.status(401);
+    const body = pm.response.json();
+    pm.expect(body.success).to.eql(false);
+});
+```
 
-## H. Rubrik penilaian sesi ini
+### 4.5 Jalankan pengujian dan susun dokumentasi
 
-| Aspek | Bobot | Kriteria |
+1. Jalankan request **Login** terlebih dahulu, lalu endpoint publik dan
+   endpoint terautentikasi. Di setiap respons, periksa status HTTP, body, serta
+   hasil **Test Results** pada Postman.
+2. Untuk menguji berurutan, pilih menu collection **Run** (Collection Runner).
+   Jalankan login lebih dahulu agar `{{token}}` tersimpan. Periksa urutan
+   request; tempatkan logout paling akhir karena token akan dihapus.
+3. Tambahkan **Description** pada collection, setiap folder, dan setiap
+   request: jelaskan tujuan, autentikasi, header, parameter, contoh body, serta
+   respons sukses/gagal. Simpan request dan contoh respons aktual dari tab
+   **Examples** bila ingin menampilkannya dalam dokumentasi.
+4. Buka tampilan dokumentasi collection (**View documentation**) untuk
+   memeriksa susunan endpoint. Gunakan **Publish** hanya jika memang perlu
+   membagikan dokumentasi; periksa agar tidak memuat token, password, atau
+   data pribadi. Untuk pengumpulan praktikum, lampirkan screenshot request,
+   response, dan hasil test Postman sesuai instruksi dosen.
+
+### 4.6 Hasil pengujian yang benar-benar dijalankan
+
+Pengujian request langsung ke server lokal berhasil dijalankan melalui Postman
+pada 1 Desember 2026. Hasil yang teramati:
+
+| Request | Hasil aktual | Catatan |
 |---|---|---|
-| Kebenaran fungsional | 35% | Seluruh perintah pada langkah kerja berjalan dan menghasilkan keluaran yang diminta. |
-| Penerapan konsep sesi ini | 30% | Konsep yang menjadi Sub-CPMK sesi ini diterapkan dengan tepat, bukan sekadar membuat program berjalan. |
-| Keterbacaan dan konvensi | 10% | Penamaan bermakna, format konsisten, komentar seperlunya, riwayat commit wajar. |
-| Demo dan pertanyaan lisan | 25% | Mampu menjelaskan setiap baris kode sendiri dan menjawab pertanyaan demo. MENGGUGURKAN: tanpa demo, tugas tidak dinilai. |
+| `GET /api/books` | **200 OK**, 148 ms | `success: true`; daftar berisi 10 buku seed. |
+| `GET /api/books?search=Laravel` | **200 OK**, 10.644 ms | `success: true`; hasil berisi satu buku yang cocok. Waktu respons ini terukur pada percobaan tersebut dan dapat berbeda saat dijalankan ulang. |
+| `GET /api/books/1` | **200 OK**, 144 ms | `success: true`; data buku dilengkapi kategori dan penerbit. |
+| `GET /api/user` tanpa token | **401 Unauthorized**, 565 ms | Sesuai middleware `auth:sanctum`; body berisi pesan `Unauthenticated.` |
+| `GET /api/books/999999` | **404 Not Found**, 173 ms | Buku tidak ditemukan. Respons memuat detail exception Laravel karena `APP_DEBUG=true` pada konfigurasi lokal. |
 
-## I. Pertanyaan demo
+### 4.7 Detail request dan response aktual
 
-> Pertanyaan berikut akan diajukan saat Anda mendemokan pekerjaan sesi ini. Daftar ini sengaja dibuka agar Anda mempersiapkan **pemahaman**, bukan hafalan. Anda boleh memakai alat bantu apa pun saat mengerjakan — tetapi kode yang tidak dapat Anda jelaskan sendiri tidak dinilai.
+Semua request berikut dikirim ke `http://127.0.0.1:8000` dengan header
+`Accept: application/json`. Request GET tidak memiliki body.
 
-1. Tunjukkan baris di Model Buku yang merupakan pewarisan. Apa yang diwarisi kelas ini, dan dari mana?
-2. Apa fungsi $fillable? Hapus kolom bahasa dari $fillable sekarang, lalu kirim POST. Apa yang terjadi?
-3. Telusuri GET /api/buku/978-1 dari awal sampai respons. Sebutkan setiap berkas yang dilewati.
-4. Controller Anda menerima PeminjamanService lewat constructor. Siapa yang membuat objek PeminjamanService itu? Bagaimana ia tahu apa yang harus disuntikkan?
-5. Ubah binding di Service Provider ke InMemoryBookRepository sekarang. Berkas mana lagi yang harus ikut berubah?
-6. Tunjukkan method render() pada exception Anda. Siapa yang memanggilnya? Anda tidak pernah menulis pemanggilannya, bukan?
-7. Bandingkan PeminjamanService Laravel dengan LibraryService buatan Anda di sesi 12. Sebutkan satu hal yang benar-benar sama.
+#### A. Daftar seluruh buku
 
-## J. Kesalahan yang sering terjadi
+**Request**
 
-| Gejala | Penyebab yang lazim | Cara memperbaiki |
-|---|---|---|
-| php artisan serve gagal: No application encryption key | Berkas .env belum dibuat atau APP_KEY kosong. | cp .env.example .env lalu php artisan key:generate. |
-| SQLSTATE: no such table | Migrasi belum dijalankan, atau berkas SQLite belum ada. | touch database/database.sqlite lalu php artisan migrate --seed. |
-| Kolom bahasa tidak muncul di respons meski sudah ditambahkan | Belum masuk $fillable, atau tersembunyi lewat $hidden, atau cache konfigurasi. | Periksa $fillable dan $hidden; jalankan php artisan config:clear. |
-| Validasi tidak berjalan | Controller memakai Request biasa, bukan Form Request. | Ganti type hint parameter menjadi kelas Form Request Anda. |
-| Perubahan kode tidak terasa | Cache konfigurasi atau route masih aktif. | php artisan optimize:clear. |
+```http
+GET /api/books HTTP/1.1
+Host: 127.0.0.1:8000
+Accept: application/json
+```
 
-## Lembar verifikasi demo
+**Response aktual — 200 OK**
 
-Diisi oleh dosen atau asisten pada saat demo. Tugas tanpa lembar terverifikasi tidak dinilai.
+Body memiliki `success: true` dan `data` berupa array berisi **10 buku**.
+Berikut cuplikan elemen pertama; sembilan elemen lainnya juga terdapat pada
+response Postman:
 
-|  |  |
-|---|---|
-| Nama / NIM |  |
-| Tanggal demo |  |
-| Nilai sesi ini |  |
-| Catatan penguji |  |
-| Paraf penguji |  |
+```text
+{
+  "success": true,
+  "data": [
+    {
+      "id": 1,
+      "kode_buku": "UP-TI-001",
+      "judul": "Pemrograman Web Modern dengan Laravel",
+      "penulis": "Budi Raharjo",
+      "category": { "nama_kategori": "Ilmu Komputer & Informatika" },
+      "publisher": { "nama_penerbit": "Penerbit Informatika" }
+    },
+    ... 9 data buku lainnya ...
+  ]
+}
+```
 
----
+#### B. Pencarian buku
 
-_Modul ini disusun 10 September 2026. Versi teknologi yang dirujuk (Java 25 LTS, PHP 8.4/8.5, Laravel 13, Spring Boot 4.1) diverifikasi pada tanggal tersebut dan perlu diperiksa ulang sebelum semester berjalan._
+**Request**
+
+```http
+GET /api/books?search=Laravel HTTP/1.1
+Host: 127.0.0.1:8000
+Accept: application/json
+```
+
+**Response aktual — 200 OK**
+
+Pencarian mengembalikan satu buku yang cocok. Berikut cuplikan field utama dari
+response:
+
+```text
+{
+  "success": true,
+  "data": [
+    {
+      "id": 1,
+      "kode_buku": "UP-TI-001",
+      "judul": "Pemrograman Web Modern dengan Laravel",
+      "category": { "nama_kategori": "Ilmu Komputer & Informatika" },
+      "publisher": { "nama_penerbit": "Penerbit Informatika" }
+    }
+  ]
+}
+```
+
+#### C. Detail buku dengan ID 1
+
+**Request**
+
+```http
+GET /api/books/1 HTTP/1.1
+Host: 127.0.0.1:8000
+Accept: application/json
+```
+
+**Response aktual — 200 OK**
+
+```json
+{
+  "success": true,
+  "data": {
+    "id": 1,
+    "category_id": 1,
+    "publisher_id": 1,
+    "kode_buku": "UP-TI-001",
+    "isbn": "978-623-7131-55-7",
+    "judul": "Pemrograman Web Modern dengan Laravel",
+    "penulis": "Budi Raharjo",
+    "tahun_terbit": "2024",
+    "lokasi_rak": "Rak A-01 Lt. 2",
+    "stok_total": 10,
+    "stok_tersedia": 9,
+    "cover_image": null,
+    "sinopsis": "Panduan lengkap membangun aplikasi web menggunakan framework Laravel dan MySQL.",
+    "created_at": "2026-12-01T05:01:18.000000Z",
+    "updated_at": "2026-12-01T05:01:18.000000Z",
+    "category": {
+      "id": 1,
+      "kode_kategori": "KAT-001",
+      "nama_kategori": "Ilmu Komputer & Informatika",
+      "deskripsi": "Pemrograman, jaringan, database, dan kecerdasan buatan",
+      "created_at": "2026-12-01T05:01:18.000000Z",
+      "updated_at": "2026-12-01T05:01:18.000000Z"
+    },
+    "publisher": {
+      "id": 1,
+      "nama_penerbit": "Penerbit Informatika",
+      "kota": "Bandung",
+      "no_telepon": "022-7564231",
+      "created_at": "2026-12-01T05:01:18.000000Z",
+      "updated_at": "2026-12-01T05:01:18.000000Z"
+    }
+  }
+}
+```
+
+#### D. Endpoint terlindungi tanpa bearer token
+
+**Request**
+
+```http
+GET /api/user HTTP/1.1
+Host: 127.0.0.1:8000
+Accept: application/json
+```
+
+**Response aktual — 401 Unauthorized**
+
+```json
+{
+  "message": "Unauthenticated."
+}
+```
+
+#### E. Buku dengan ID yang tidak tersedia
+
+**Request**
+
+```http
+GET /api/books/999999 HTTP/1.1
+Host: 127.0.0.1:8000
+Accept: application/json
+```
+
+**Response aktual — 404 Not Found**
+
+```text
+{
+  "message": "No query results for model [App\\Models\\Book] 999999",
+  "exception": "Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException",
+  "file": "...\\Illuminate\\Foundation\\Exceptions\\Handler.php",
+  "line": 773,
+  "trace": [ ... ]
+}
+```
+
+Path lengkap dan stack trace dipersingkat karena memuat lokasi file lokal.
+Response tersebut menunjukkan bahwa mode debug aktif; jangan gunakan
+`APP_DEBUG=true` di production.
+
+Collection **pert13** di Postman kini memiliki folder Autentikasi, Buku,
+Peminjaman, dan Skenario Negatif, request dengan deskripsi dan assertion, serta
+environment **Pert13 Laravel Local**. Runner telah dibuka/diminta, tetapi belum
+ada laporan hasil eksekusi script test yang bisa diverifikasi. Pemanggilan
+request login melalui runner tidak berhasil karena `{{base_url}}` tidak
+ter-resolve di konteks request aktif. Karena itu, hasil di atas hanya
+mengesahkan request GET yang dicantumkan; login berhasil, endpoint terlindungi
+dengan token, POST/PUT/DELETE, dan assertion Collection Runner **belum
+dinyatakan lulus**.
+
+Request POST peminjaman sukses sengaja tidak dijalankan: implementasi
+menyimpan transaksi permanen dan mengurangi stok buku, serta tidak menyediakan
+route pembatalan/penghapusan peminjaman. Dokumentasi Postman disimpan di
+collection; belum dipublikasikan sebagai tautan publik.
+
+## 7. Screenshot Routes/api.php
+![SS API SPECIFICATION](image.png)
+
+## 6. Hasil analisis source code
+
+- Aplikasi memakai Laravel 13 dan PHP 8.3+, Eloquent, MySQL secara default,
+  Sanctum untuk token API, serta migration dan seeder untuk data perpustakaan.
+- **Kekurangan yang diperbaiki:** konfigurasi `config/database.php` tidak ada,
+  padahal aplikasi memakai migration, seeder, dan koneksi database. File
+  tersebut sekarang menyediakan MySQL (default `.env.example`), SQLite, dan
+  konfigurasi dasar Redis.
+- **Belum ada pengujian API otomatis:** file test yang tersedia hanya menguji
+  halaman `/`. Pengujian endpoint pada bagian sebelumnya adalah prosedur
+  manual, bukan hasil dari test suite.
+- Catatan route buku menyebut peran Admin/Pustakawan, tetapi route saat ini
+  hanya memeriksa `auth:sanctum`; pembatasan berdasarkan peran belum
+  diterapkan.
+- Endpoint daftar peminjaman mengembalikan semua data kepada setiap pengguna
+  terautentikasi, dan pembuatan peminjaman menerima `user_id` dari request.
+  Aturan kepemilikan/otorisasi perlu ditentukan sebelum akses ini dianggap
+  sesuai kebutuhan aplikasi.
+- Belum ditemukan Form Request. Validasi buku dan peminjaman dilakukan
+  langsung di controller. Fitur `bahasa` pada daftar TODO juga belum ada pada
+  migration, model, validasi, atau respons API.
+
+Temuan tersebut didasarkan pada
+[`routes/api.php`](after/PerpustakaanUnivPancasilaApp/routes/api.php),
+controller API, model di
+[`app/Models`](after/PerpustakaanUnivPancasilaApp/app/Models),
+migration di
+[`database/migrations`](after/PerpustakaanUnivPancasilaApp/database/migrations),
+serta test di
+[`tests/Feature/ExampleTest.php`](after/PerpustakaanUnivPancasilaApp/tests/Feature/ExampleTest.php).
