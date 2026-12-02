@@ -1,0 +1,481 @@
+@startuml admin-service-class-diagram
+title Class Diagram - admin-service (shop.inahuy.admin)
+
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #444444
+}
+hide empty members
+
+' =====================================================
+' DOMAIN
+' =====================================================
+package "domain" <<Rectangle>> #F5F9FF {
+
+  abstract class Product <<Entity>> {
+    - id : Long
+    - name : String
+    - price : BigDecimal
+    - category : String
+    - status : ProductStatus
+    # Product()
+    # Product(name, price, category, status)
+    + update(name : String, price : BigDecimal, category : String) : void
+    + deactivate() : void
+    + ensurePurchasable() : void
+    + {abstract} deliveryType() : String
+    + getId() : Long
+    + getName() : String
+    + getPrice() : BigDecimal
+    + getCategory() : String
+    + getStatus() : ProductStatus
+  }
+
+  class EbookProduct <<Entity>> {
+    + EbookProduct(name, price, category, status)
+    + deliveryType() : String
+  }
+
+  class TemplateProduct <<Entity>> {
+    + TemplateProduct(name, price, category, status)
+    + deliveryType() : String
+  }
+
+  class DesignAssetProduct <<Entity>> {
+    + DesignAssetProduct(name, price, category, status)
+    + deliveryType() : String
+  }
+
+  enum ProductStatus {
+    ACTIVE
+    INACTIVE
+    + isPurchasable() : boolean
+  }
+
+  enum ProductType {
+    EBOOK
+    TEMPLATE
+    DESIGN_ASSET
+    + {abstract} create(name : String, price : BigDecimal, category : String) : Product
+  }
+
+  class Voucher <<Entity>> {
+    - id : Long
+    - code : String
+    - type : VoucherType
+    - discountValue : BigDecimal
+    - validUntil : Instant
+    - quota : int
+    - usedCount : int
+    + Voucher(code, type, discountValue, validUntil, quota)
+    + assertUsable(now : Instant) : void
+    + redeem(now : Instant) : void
+    + discountFor(subtotal : BigDecimal) : BigDecimal
+    + getId() : Long
+    + getCode() : String
+    + getType() : VoucherType
+    + getDiscountValue() : BigDecimal
+    + getValidUntil() : Instant
+    + getQuota() : int
+    + getUsedCount() : int
+  }
+
+  enum VoucherType {
+    PERCENT
+    FIXED
+    - {static} HUNDRED : BigDecimal
+    ~ {abstract} rawDiscount(total : BigDecimal, value : BigDecimal) : BigDecimal
+    + apply(total : BigDecimal, value : BigDecimal) : BigDecimal
+  }
+
+  class MembershipPlan <<Entity>> {
+    - id : Long
+    - name : String
+    - price : BigDecimal
+    - durationDays : int
+    - discountPercent : int
+    + MembershipPlan(name, price, durationDays, discountPercent)
+    + getId() : Long
+    + getName() : String
+    + getPrice() : BigDecimal
+    + getDurationDays() : int
+    + getDiscountPercent() : int
+  }
+
+  interface ProductRepository <<Port>> {
+    + findById(id : Long) : Optional<Product>
+    + findAll() : List<Product>
+    + save(product : Product) : Product
+  }
+
+  interface VoucherRepository <<Port>> {
+    + findByCode(code : String) : Optional<Voucher>
+    + findAll() : List<Voucher>
+    + save(voucher : Voucher) : Voucher
+  }
+
+  interface MembershipPlanRepository <<Port>> {
+    + findById(id : Long) : Optional<MembershipPlan>
+    + findAll() : List<MembershipPlan>
+    + save(plan : MembershipPlan) : MembershipPlan
+  }
+}
+
+' =====================================================
+' EXCEPTION
+' =====================================================
+package "exception" <<Rectangle>> #FFF5F5 {
+  class ProductNotFoundException {
+    - productId : Long
+    + getProductId() : Long
+  }
+  class ProductNotActiveException {
+    - productId : Long
+    + getProductId() : Long
+  }
+  class VoucherNotFoundException {
+    - code : String
+    + getCode() : String
+  }
+  class VoucherExpiredException {
+    - code : String
+    - expiredAt : Instant
+    + getCode() : String
+    + getExpiredAt() : Instant
+  }
+  class VoucherQuotaExceededException {
+    - code : String
+    - quota : int
+    + getCode() : String
+    + getQuota() : int
+  }
+  class OrderNotFoundException {
+    - orderId : Long
+    + getOrderId() : Long
+  }
+  class CustomerServiceUnavailableException {
+    + CustomerServiceUnavailableException(message : String)
+  }
+}
+
+' =====================================================
+' APPLICATION
+' =====================================================
+package "application" <<Rectangle>> #F5FFF5 {
+
+  class ProductService <<Service>> {
+    - products : ProductRepository
+    + list() : List<Product>
+    + get(id : Long) : Product
+    + create(type, name, price, category) : Product
+    + update(id, name, price, category) : Product
+    + deactivate(id : Long) : Product
+  }
+
+  class VoucherService <<Service>> {
+    - vouchers : VoucherRepository
+    - clock : Clock
+    + list() : List<Voucher>
+    + create(code, type, value, validUntil, quota) : Voucher
+    + validate(code : String) : Voucher
+    + redeem(code : String) : Voucher
+    - find(code : String) : Voucher
+  }
+
+  class MembershipService <<Service>> {
+    - plans : MembershipPlanRepository
+    + list() : List<MembershipPlan>
+    + get(id : Long) : MembershipPlan
+    + create(name, price, durationDays, discountPercent) : MembershipPlan
+  }
+
+  class MonitoringService <<Service>> {
+    - customerOrders : CustomerOrderClient
+    + summary() : BusinessSummary
+    + orders() : List<OrderView>
+    + updateOrderStatus(orderId : Long, status : String) : OrderView
+  }
+
+  class CustomerOrderClient <<Component>> {
+    - restClient : RestClient
+    + CustomerOrderClient(builder : RestClient.Builder, baseUrl : String)
+    + fetchSummary() : BusinessSummary
+    + fetchOrders() : List<OrderView>
+    + updateStatus(orderId : Long, status : String) : OrderView
+    - call(action : Supplier<T>) : T
+  }
+
+  class BusinessSummary <<record>> {
+    + ordersByStatus : Map<String, Long>
+    + paidRevenue : BigDecimal
+    + activeMembers : long
+  }
+
+  class OrderView <<record>> {
+    + id : Long
+    + customerId : Long
+    + status : String
+    + total : BigDecimal
+  }
+}
+
+' =====================================================
+' ADAPTER - WEB
+' =====================================================
+package "adapter.web" <<Rectangle>> #FFFBF0 {
+
+  class ProductController <<RestController>> {
+    - products : ProductService
+    + list() : List<ProductResponse>
+    + get(id : Long) : ProductResponse
+    + create(request : ProductRequest) : ProductResponse
+    + update(id : Long, request : ProductRequest) : ProductResponse
+    + deactivate(id : Long) : ProductResponse
+    + internalList() : List<ProductResponse>
+    + internalGet(id : Long) : ProductResponse
+  }
+
+  class VoucherController <<RestController>> {
+    - vouchers : VoucherService
+    + list() : List<VoucherResponse>
+    + create(request : VoucherRequest) : VoucherResponse
+    + validate(code : String) : VoucherResponse
+    + redeem(code : String) : VoucherResponse
+  }
+
+  class MembershipController <<RestController>> {
+    - memberships : MembershipService
+    + list() : List<PlanResponse>
+    + create(request : MembershipPlanRequest) : PlanResponse
+    + internalGet(id : Long) : PlanResponse
+  }
+
+  class MonitoringController <<RestController>> {
+    - monitoring : MonitoringService
+    + summary() : BusinessSummary
+    + orders() : List<OrderView>
+    + updateStatus(id : Long, request : StatusUpdateRequest) : OrderView
+  }
+
+  class GlobalExceptionHandler <<RestControllerAdvice>> {
+    + productNotFound(ex) : ResponseEntity
+    + productNotActive(ex) : ResponseEntity
+    + voucherNotFound(ex) : ResponseEntity
+    + voucherExpired(ex) : ResponseEntity
+    + voucherQuota(ex) : ResponseEntity
+    + orderNotFound(ex) : ResponseEntity
+    + customerUnavailable(ex) : ResponseEntity
+    + invalid(ex) : ResponseEntity
+    + badRequest(ex) : ResponseEntity
+    - error(status, message, key, value) : ResponseEntity
+  }
+
+  class ProductResponse <<record>> {
+    + id : Long
+    + name : String
+    + price : BigDecimal
+    + category : String
+    + status : String
+    + deliveryType : String
+    + {static} from(product : Product) : ProductResponse
+  }
+
+  class VoucherResponse <<record>> {
+    + code : String
+    + type : String
+    + discountValue : BigDecimal
+    + validUntil : Instant
+    + quota : int
+    + usedCount : int
+    ~ {static} from(v : Voucher) : VoucherResponse
+  }
+
+  class PlanResponse <<record>> {
+    + id : Long
+    + name : String
+    + price : BigDecimal
+    + durationDays : int
+    + discountPercent : int
+    ~ {static} from(p : MembershipPlan) : PlanResponse
+  }
+
+  class ApiRequests <<final>> {
+    - ApiRequests()
+  }
+
+  class "ApiRequests.ProductRequest" as ProductRequest <<record>> {
+    + type : String
+    + name : String
+    + price : BigDecimal
+    + category : String
+  }
+
+  class "ApiRequests.VoucherRequest" as VoucherRequest <<record>> {
+    + code : String
+    + type : String
+    + discountValue : BigDecimal
+    + validUntil : Instant
+    + quota : int
+  }
+
+  class "ApiRequests.MembershipPlanRequest" as MembershipPlanRequest <<record>> {
+    + name : String
+    + price : BigDecimal
+    + durationDays : int
+    + discountPercent : int
+  }
+
+  class "ApiRequests.StatusUpdateRequest" as StatusUpdateRequest <<record>> {
+    + status : String
+  }
+}
+
+' =====================================================
+' ADAPTER - PERSISTENCE
+' =====================================================
+package "adapter.persistence" <<Rectangle>> #F8F5FF {
+
+  class JpaProductRepository <<Repository>> {
+    - delegate : SpringDataProductRepository
+    + findById(id : Long) : Optional<Product>
+    + findAll() : List<Product>
+    + save(product : Product) : Product
+  }
+
+  class JpaVoucherRepository <<Repository>> {
+    - delegate : SpringDataVoucherRepository
+    + findByCode(code : String) : Optional<Voucher>
+    + findAll() : List<Voucher>
+    + save(voucher : Voucher) : Voucher
+  }
+
+  class JpaMembershipPlanRepository <<Repository>> {
+    - delegate : SpringDataMembershipPlanRepository
+    + findById(id : Long) : Optional<MembershipPlan>
+    + findAll() : List<MembershipPlan>
+    + save(plan : MembershipPlan) : MembershipPlan
+  }
+
+  interface SpringDataProductRepository <<package-private>> {
+  }
+
+  interface SpringDataVoucherRepository <<package-private>> {
+    + findByCode(code : String) : Optional<Voucher>
+  }
+
+  interface SpringDataMembershipPlanRepository <<package-private>> {
+  }
+
+  interface "JpaRepository<T, Long>" as JpaRepository <<Spring Data>>
+}
+
+' =====================================================
+' RELATIONSHIPS - DOMAIN
+' =====================================================
+Product <|-- EbookProduct
+Product <|-- TemplateProduct
+Product <|-- DesignAssetProduct
+Product --> ProductStatus
+Voucher --> VoucherType
+ProductType ..> Product : <<create>>
+ProductType ..> EbookProduct : <<create>>
+ProductType ..> TemplateProduct : <<create>>
+ProductType ..> DesignAssetProduct : <<create>>
+Product ..> ProductNotActiveException : <<throws>>
+Voucher ..> VoucherExpiredException : <<throws>>
+Voucher ..> VoucherQuotaExceededException : <<throws>>
+
+' =====================================================
+' RELATIONSHIPS - EXCEPTION
+' =====================================================
+ProductNotFoundException --|> RuntimeException
+ProductNotActiveException --|> RuntimeException
+VoucherNotFoundException --|> RuntimeException
+VoucherExpiredException --|> RuntimeException
+VoucherQuotaExceededException --|> RuntimeException
+OrderNotFoundException --|> RuntimeException
+CustomerServiceUnavailableException --|> RuntimeException
+
+' =====================================================
+' RELATIONSHIPS - APPLICATION
+' =====================================================
+ProductService --> ProductRepository
+ProductService ..> ProductType
+ProductService ..> ProductNotFoundException : <<throws>>
+VoucherService --> VoucherRepository
+VoucherService ..> VoucherType
+VoucherService ..> VoucherNotFoundException : <<throws>>
+MembershipService --> MembershipPlanRepository
+MonitoringService --> CustomerOrderClient
+CustomerOrderClient ..> BusinessSummary
+CustomerOrderClient ..> OrderView
+CustomerOrderClient ..> OrderNotFoundException : <<throws>>
+CustomerOrderClient ..> CustomerServiceUnavailableException : <<throws>>
+MonitoringService ..> BusinessSummary
+MonitoringService ..> OrderView
+
+' =====================================================
+' RELATIONSHIPS - ADAPTER WEB
+' =====================================================
+ProductController --> ProductService
+ProductController ..> ProductResponse
+ProductController ..> ProductRequest
+VoucherController --> VoucherService
+VoucherController ..> VoucherResponse
+VoucherController ..> VoucherRequest
+MembershipController --> MembershipService
+MembershipController ..> PlanResponse
+MembershipController ..> MembershipPlanRequest
+MonitoringController --> MonitoringService
+MonitoringController ..> StatusUpdateRequest
+ProductResponse ..> Product
+VoucherResponse ..> Voucher
+PlanResponse ..> MembershipPlan
+ApiRequests +-- ProductRequest
+ApiRequests +-- VoucherRequest
+ApiRequests +-- MembershipPlanRequest
+ApiRequests +-- StatusUpdateRequest
+GlobalExceptionHandler ..> ProductNotFoundException
+GlobalExceptionHandler ..> ProductNotActiveException
+GlobalExceptionHandler ..> VoucherNotFoundException
+GlobalExceptionHandler ..> VoucherExpiredException
+GlobalExceptionHandler ..> VoucherQuotaExceededException
+GlobalExceptionHandler ..> OrderNotFoundException
+GlobalExceptionHandler ..> CustomerServiceUnavailableException
+
+' =====================================================
+' RELATIONSHIPS - ADAPTER PERSISTENCE
+' =====================================================
+JpaProductRepository ..|> ProductRepository
+JpaVoucherRepository ..|> VoucherRepository
+JpaMembershipPlanRepository ..|> MembershipPlanRepository
+JpaProductRepository --> SpringDataProductRepository : delegate
+JpaVoucherRepository --> SpringDataVoucherRepository : delegate
+JpaMembershipPlanRepository --> SpringDataMembershipPlanRepository : delegate
+SpringDataProductRepository --|> JpaRepository
+SpringDataVoucherRepository --|> JpaRepository
+SpringDataMembershipPlanRepository --|> JpaRepository
+
+' Repository menyimpan / membaca entity
+ProductRepository ..> Product
+VoucherRepository ..> Voucher
+MembershipPlanRepository ..> MembershipPlan
+
+note right of CustomerOrderClient
+  Memanggil customer-service via REST:
+  GET   /api/internal/orders/summary
+  GET   /api/internal/orders
+  PATCH /api/internal/orders/{id}/status
+  (connect timeout 2s, read timeout 3s)
+end note
+
+note bottom of ProductController
+  Endpoint /api/internal/* dipanggil
+  oleh customer-service (CatalogClient)
+end note
+
+@enduml

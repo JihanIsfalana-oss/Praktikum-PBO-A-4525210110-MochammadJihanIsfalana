@@ -1,0 +1,130 @@
+@startuml admin-service
+title Class Diagram - admin-service
+
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype ortho
+skinparam nodesep 60
+skinparam ranksep 70
+skinparam ArrowColor #333333
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #444444
+}
+hide empty members
+
+' =====================================================
+' LAYER SERVICE  (tiap service diakses lewat 1 Controller REST)
+' =====================================================
+package "Service" #E8F5E9 {
+  class ProductService {
+    + list()
+    + get(id)
+    + create(type, name, price, category)
+    + update(id, name, price, category)
+    + deactivate(id)
+  }
+  class VoucherService {
+    + list()
+    + create(code, type, value, validUntil, quota)
+    + validate(code)
+    + redeem(code)
+  }
+  class MembershipService {
+    + list()
+    + get(id)
+    + create(name, price, durationDays, discountPercent)
+  }
+  class MonitoringService {
+    + summary()
+    + orders()
+    + updateOrderStatus(orderId, status)
+  }
+}
+
+' =====================================================
+' CLIENT KE SERVICE LAIN
+' =====================================================
+class CustomerOrderClient <<REST client>> {
+  + fetchSummary()
+  + fetchOrders()
+  + updateStatus(orderId, status)
+}
+
+' =====================================================
+' DOMAIN
+' =====================================================
+package "Domain" #E3F2FD {
+
+  abstract class Product {
+    - id : Long
+    - name : String
+    - price : BigDecimal
+    - category : String
+    - status : ACTIVE | INACTIVE
+    + update(name, price, category)
+    + deactivate()
+    + ensurePurchasable()
+    + {abstract} deliveryType()
+  }
+  class EbookProduct {
+    deliveryType = PDF_READ
+  }
+  class TemplateProduct {
+    deliveryType = DOWNLOAD_ZIP
+  }
+  class DesignAssetProduct {
+    deliveryType = DOWNLOAD_ZIP
+  }
+
+  class Voucher {
+    - id : Long
+    - code : String
+    - type : PERCENT | FIXED
+    - discountValue : BigDecimal
+    - validUntil : Instant
+    - quota : int
+    - usedCount : int
+    + assertUsable(now)
+    + redeem(now)
+    + discountFor(subtotal)
+  }
+
+  class MembershipPlan {
+    - id : Long
+    - name : String
+    - price : BigDecimal
+    - durationDays : int
+    - discountPercent : int
+  }
+}
+
+' =====================================================
+' RELASI (hanya yang inti)
+' =====================================================
+ProductService    -down-> Product
+VoucherService    -down-> Voucher
+MembershipService -down-> MembershipPlan
+MonitoringService -down-> CustomerOrderClient
+
+Product <|-- EbookProduct
+Product <|-- TemplateProduct
+Product <|-- DesignAssetProduct
+
+' urutan horizontal service
+ProductService -[hidden]right- VoucherService
+VoucherService -[hidden]right- MembershipService
+MembershipService -[hidden]right- MonitoringService
+
+note right of CustomerOrderClient
+  Memanggil customer-service (REST):
+  /api/internal/orders/...
+end note
+
+note bottom of Voucher
+  Endpoint /api/internal/* milik
+  Product, Voucher, MembershipPlan
+  dipanggil oleh customer-service
+end note
+
+@enduml
