@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -39,7 +39,7 @@ public class InternalOrderController {
                 .toList();
     }
 
-    @PatchMapping("/{orderId}/status")
+        @PutMapping("/{orderId}/status")
     public OrderSummaryView changeStatus(@PathVariable Long orderId, @RequestBody StatusRequest request) {
         return OrderSummaryView.from(orders.changeStatus(orderId, OrderStatus.valueOf(request.status())));
     }

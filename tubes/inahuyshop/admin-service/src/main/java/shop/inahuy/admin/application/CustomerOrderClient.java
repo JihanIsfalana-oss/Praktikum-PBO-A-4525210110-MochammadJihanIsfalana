@@ -43,7 +43,7 @@ public class CustomerOrderClient {
     }
 
     public OrderView updateStatus(Long orderId, String status) {
-        return call(() -> restClient.patch()
+        return call(() -> restClient.put()
                 .uri("/api/internal/orders/{id}/status", orderId)
                 .body(Map.of("status", status))
                 .retrieve()
@@ -53,8 +53,8 @@ public class CustomerOrderClient {
                 .onStatus(s -> s.value() == 409, (req, res) -> {
                     throw new OrderStatusConflictException(orderId, status);
                 })
-                .onStatus(s -> s.value() == 404, (req, res) -> {
-                    throw new IllegalArgumentException("[Not Valid] Status pesanan tidak valid: " + status);
+                .onStatus(s -> s.value() == 400, (req, res) -> {
+                    throw new IllegalArgumentException("Status pesanan tidak valid: " + status);
                 })
                 .body(OrderView.class));
     }
