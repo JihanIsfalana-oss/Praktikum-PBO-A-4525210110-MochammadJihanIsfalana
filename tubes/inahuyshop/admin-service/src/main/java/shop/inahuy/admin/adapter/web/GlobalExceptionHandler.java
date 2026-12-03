@@ -13,6 +13,7 @@ import shop.inahuy.admin.exception.ProductNotFoundException;
 import shop.inahuy.admin.exception.VoucherExpiredException;
 import shop.inahuy.admin.exception.VoucherNotFoundException;
 import shop.inahuy.admin.exception.VoucherQuotaExceededException;
+import shop.inahuy.admin.exception.OrderStatusConflictException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -60,6 +61,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Map<String, Object>> badRequest(IllegalArgumentException ex) {
         return error(HttpStatus.BAD_REQUEST, ex.getMessage(), "reason", "BAD_REQUEST");
+    }
+
+    @ExceptionHandler(OrderStatusConflictException.class)
+    public ResponseEntity<Map<String, Object>> orderStatusConflict(OrderStatusConflictException ex) {
+        return error(HttpStatus.CONFLICT, ex.getMessage(), "orderId", ex.getOrderId());
     }
 
     private ResponseEntity<Map<String, Object>> error(HttpStatus status, String message, String key, Object value) {
