@@ -1,6 +1,7 @@
 package shop.inahuy.customer.adapter.web;
 
 import java.util.Map;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -61,6 +62,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(IllegalStateException.class)
     public ResponseEntity<Map<String, Object>> conflict(IllegalStateException ex) {
         return error(HttpStatus.CONFLICT, ex.getMessage(), "reason", "INVALID_STATE");
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<Map<String, Object>> dataConflict(DataIntegrityViolationException ex) {
+        return error(HttpStatus.CONFLICT, "Email sudah terdaftar", "reason", "DUPLICATE_EMAIL");
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

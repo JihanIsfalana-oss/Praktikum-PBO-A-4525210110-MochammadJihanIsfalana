@@ -26,6 +26,11 @@ public class CustomerProfileService {
     }
 
     @Transactional
+    public Customer register(String name, String email) {
+        return customers.save(new Customer(name, email));
+    }
+
+    @Transactional
     public Customer updateProfile(Long id, String name, String email) {
         Customer customer = get(id);
         customer.updateProfile(name, email);
