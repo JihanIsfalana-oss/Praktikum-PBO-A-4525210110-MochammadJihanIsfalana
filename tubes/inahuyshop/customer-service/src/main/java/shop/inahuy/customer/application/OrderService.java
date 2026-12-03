@@ -49,6 +49,7 @@ public class OrderService {
 
     @Transactional
     public Order checkout(Long customerId, String voucherCode) {
+        customers.findById(customerId).orElseThrow(() -> new CustomerNotFoundException(customerId));
         Cart cart = carts.findByCustomerId(customerId)
                 .orElseThrow(() -> new IllegalStateException("Keranjang kosong"));
         if (cart.getItems().isEmpty()) {
