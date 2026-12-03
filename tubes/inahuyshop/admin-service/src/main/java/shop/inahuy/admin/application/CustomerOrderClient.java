@@ -13,6 +13,7 @@ import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 import shop.inahuy.admin.exception.CustomerServiceUnavailableException;
 import shop.inahuy.admin.exception.OrderNotFoundException;
+import shop.inahuy.admin.exception.OrderStatusConflictException;
 
 @Component
 public class CustomerOrderClient {
@@ -37,7 +38,8 @@ public class CustomerOrderClient {
         return call(() -> restClient.get()
                 .uri("/api/internal/orders")
                 .retrieve()
-                .body(new ParameterizedTypeReference<List<OrderView>>() {}));
+                .body(new ParameterizedTypeReference<List<OrderView>>() {
+                }));
     }
 
     public OrderView updateStatus(Long orderId, String status) {
@@ -47,6 +49,12 @@ public class CustomerOrderClient {
                 .retrieve()
                 .onStatus(s -> s.value() == 404, (req, res) -> {
                     throw new OrderNotFoundException(orderId);
+                })
+                .onStatus(s -> s.value() == 409, (req, res) -> {
+                    throw new OrderStatusConflictException(orderId, status);
+                })
+                .onStatus(s -> s.value() == 404, (req, res) -> {
+                    throw new IllegalArgumentException("[Not Valid] Status pesanan tidak valid: " + status);
                 })
                 .body(OrderView.class));
     }
