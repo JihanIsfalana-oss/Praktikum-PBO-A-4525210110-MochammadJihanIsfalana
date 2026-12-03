@@ -1,35 +1,31 @@
-@startuml customer-service
-title Class Diagram - customer-service
+@startuml customer-service-class-diagram
+title Inahuy Shop - Customer Service Class Diagram
 
 skinparam classAttributeIconSize 0
-skinparam shadowing false
 skinparam linetype ortho
-skinparam nodesep 50
-skinparam ranksep 70
-skinparam ArrowColor #333333
-skinparam class {
-  BackgroundColor #FFFFFF
-  BorderColor #444444
-}
+skinparam packageStyle rectangle
+skinparam shadowing false
 hide empty members
 
-' =====================================================
-' LAYER SERVICE  (tiap service diakses lewat Controller REST)
-' =====================================================
-package "Service" #E8F5E9 {
-  class ReadingService {
-    + readPage(customerId, productId, pageNumber)
-  }
-  class CustomerProfileService {
+package "adapter.web" #FFF8E8 {
+  class CatalogController <<REST Controller>>
+  class CustomerRegistrationController <<REST Controller>>
+  class CustomerController <<REST Controller>>
+  class CartController <<REST Controller>>
+  class OrderController <<REST Controller>>
+  class ReadingController <<REST Controller>>
+  class InternalOrderController <<REST Controller>>
+}
+
+package "application" #EAF5EA {
+  class CustomerProfileService <<Application Service>> {
+    + register(name, email)
     + get(id)
     + updateProfile(id, name, email)
     + activateMembership(id, planId)
   }
-  class CartService {
-    + get(customerId)
-    + addItem(customerId, productId)
-  }
-  class OrderService {
+  class CartService <<Application Service>>
+  class OrderService <<Application Service>> {
     + checkout(customerId, voucherCode)
     + pay(customerId, orderId, method)
     + getOwned(customerId, orderId)
@@ -39,27 +35,43 @@ package "Service" #E8F5E9 {
     + paidRevenue()
     + activeMembers()
   }
+  class ReadingService <<Application Service>> {
+    + readPage(customerId, productId, pageNumber)
+  }
+  class CatalogClient <<REST Client>> {
+    + fetchProduct(productId)
+    + fetchCatalog()
+    + fetchVoucher(code)
+    + redeemVoucher(code)
+    + fetchPlan(planId)
+  }
+  class ProductSnapshot <<record>> {
+    + id : Long
+    + name : String
+    + price : BigDecimal
+    + status : String
+    + deliveryType : String
+    + purchasable() : boolean
+  }
+  class VoucherSnapshot <<record>> {
+    + code : String
+    + type : String
+    + discountValue : BigDecimal
+    + validUntil : Instant
+    + quota : int
+    + usedCount : int
+  }
+  class PlanSnapshot <<record>> {
+    + id : Long
+    + name : String
+    + price : BigDecimal
+    + durationDays : int
+    + discountPercent : int
+  }
 }
 
-' =====================================================
-' DOMAIN UTAMA
-' =====================================================
-package "Domain" #E3F2FD {
-
-  class ReadingTrial {
-    - customerId : Long
-    - productId : Long
-    - startedAt : Instant
-    - expiresAt : Instant
-    + isActiveAt(now)
-  }
-  class ReadingPage {
-    - productId : Long
-    - pageNumber : int
-    - content : String
-  }
-
-  class Customer {
+package "domain" #EAF2FA {
+  class Customer <<Entity>> {
     - id : Long
     - name : String
     - email : String
@@ -69,135 +81,147 @@ package "Domain" #E3F2FD {
     + activateMembership(percent, validUntil)
     + membershipDiscountPercentAt(now)
   }
-
-  class Cart {
+  class Cart <<Entity>> {
     - id : Long
     - customerId : Long
-    + addItem(...)
+    + addItem(productId, name, price, purchasable, deliveryType)
     + clear()
     + subtotal()
   }
-  class CartItem {
+  class CartItem <<Entity>> {
     - productId : Long
     - name : String
     - unitPrice : BigDecimal
     - deliveryType : String
   }
-
-  class Order {
+  class Order <<Entity>> {
     - id : Long
     - customerId : Long
     - status : OrderStatus
     - voucherCode : String
     - subtotal : BigDecimal
     - discountAmount : BigDecimal
-    + addItem(...)
+    + addItem(productId, name, unitPrice, deliveryType)
     + applyDiscount(voucherCode, discount)
     + total()
-    + markPaid()
-    + markFailed()
     + changeStatus(next)
   }
-  class OrderItem {
+  class OrderItem <<Entity>> {
     - productId : Long
     - name : String
     - unitPrice : BigDecimal
     - deliveryType : String
   }
-}
-
-' =====================================================
-' DISKON (Strategy)
-' =====================================================
-package "Diskon" #FFF8E1 {
-  class DiscountResolver {
-    + {static} best(subtotal, policies)
+  enum OrderStatus {
+    PENDING_PAYMENT
+    PAID
+    FAILED
+    CANCELLED
+    FULFILLED
+    + canTransitionTo(next) : boolean
   }
-  interface DiscountPolicy {
+  class ReadingPage <<Entity>> {
+    - productId : Long
+    - pageNumber : int
+    - content : String
+  }
+  class ReadingTrial <<Entity>> {
+    - customerId : Long
+    - productId : Long
+    - startedAt : Instant
+    - expiresAt : Instant
+    + isActiveAt(now) : boolean
+  }
+  interface DiscountPolicy <<Strategy>> {
     + name()
     + discountFor(subtotal)
   }
-  class MembershipDiscount {
+  class MembershipDiscount <<Strategy>> {
     - percent : int
   }
-  class VoucherDiscount {
+  class VoucherDiscount <<Strategy>> {
     - code : String
     - type : String
     - value : BigDecimal
   }
-}
-
-' =====================================================
-' PEMBAYARAN (Strategy)
-' =====================================================
-package "Pembayaran" #FCE4EC {
-  interface PaymentProcessor {
+  class DiscountResolver {
+    + best(subtotal, policies)
+  }
+  interface PaymentProcessor <<Strategy>> {
     + code()
     + charge(orderId, amount)
   }
-  class BankTransferPayment
-  class EWalletPayment
+  class BankTransferPayment <<Strategy>>
+  class EWalletPayment <<Strategy>>
+
+  interface CustomerRepository <<Port>>
+  interface CartRepository <<Port>>
+  interface OrderRepository <<Port>>
+  interface ReadingPageRepository <<Port>>
+  interface ReadingTrialRepository <<Port>>
 }
 
-' =====================================================
-' CLIENT KE SERVICE LAIN
-' =====================================================
-class CatalogClient <<REST client>> {
-  + fetchProduct(productId)
-  + fetchCatalog()
-  + fetchVoucher(code)
-  + redeemVoucher(code)
-  + fetchPlan(planId)
+package "adapter.persistence" #F3EDFA {
+  class JpaCustomerRepository <<Persistence Adapter>>
+  class JpaCartRepository <<Persistence Adapter>>
+  class JpaOrderRepository <<Persistence Adapter>>
+  class JpaReadingPageRepository <<Persistence Adapter>>
+  class JpaReadingTrialRepository <<Persistence Adapter>>
 }
 
-' =====================================================
-' RELASI (hanya yang inti)
-' =====================================================
-ReadingService         -down-> ReadingTrial
-ReadingService         -down-> ReadingPage
-CustomerProfileService -down-> Customer
-CartService            -down-> Cart
-OrderService           -down-> Order
+CustomerRegistrationController --> CustomerProfileService
+CustomerController --> CustomerProfileService
+CartController --> CartService
+OrderController --> OrderService
+ReadingController --> ReadingService
+InternalOrderController --> OrderService
+CatalogController --> CatalogClient
 
-Cart  *-down- CartItem
-Order *-down- OrderItem
+CustomerProfileService --> CustomerRepository
+CustomerProfileService --> CatalogClient
+CartService --> CartRepository
+CartService --> CustomerRepository
+CartService --> CatalogClient
+OrderService --> OrderRepository
+OrderService --> CartRepository
+OrderService --> CustomerRepository
+OrderService --> CatalogClient
+OrderService ..> DiscountResolver
+OrderService ..> PaymentProcessor : selects
+ReadingService --> ReadingTrialRepository
+ReadingService --> ReadingPageRepository
+ReadingService --> OrderRepository
+ReadingService --> CustomerRepository
+ReadingService --> CatalogClient
 
-OrderService -right-> DiscountResolver
-OrderService -right-> PaymentProcessor
+Cart "1" *-- "0..*" CartItem : items
+Order "1" *-- "0..*" OrderItem : items
+Order --> OrderStatus
+Customer "1" .. "0..1" Cart : customerId
+Customer "1" .. "0..*" Order : customerId
+Customer "1" .. "0..*" ReadingTrial : customerId
+MembershipDiscount ..|> DiscountPolicy
+VoucherDiscount ..|> DiscountPolicy
+DiscountResolver ..> DiscountPolicy : chooses best
+BankTransferPayment ..|> PaymentProcessor
+EWalletPayment ..|> PaymentProcessor
 
-DiscountResolver -right-> DiscountPolicy
-DiscountPolicy <|.. MembershipDiscount
-DiscountPolicy <|.. VoucherDiscount
+JpaCustomerRepository ..|> CustomerRepository
+JpaCartRepository ..|> CartRepository
+JpaOrderRepository ..|> OrderRepository
+JpaReadingPageRepository ..|> ReadingPageRepository
+JpaReadingTrialRepository ..|> ReadingTrialRepository
 
-PaymentProcessor <|.. BankTransferPayment
-PaymentProcessor <|.. EWalletPayment
+CatalogClient ..> ProductSnapshot
+CatalogClient ..> VoucherSnapshot
+CatalogClient ..> PlanSnapshot
 
-' urutan horizontal service
-ReadingService -[hidden]right- CustomerProfileService
-CustomerProfileService -[hidden]right- CartService
-CartService -[hidden]right- OrderService
-DiscountResolver -[hidden]down- PaymentProcessor
-
-' =====================================================
-' CATATAN
-' =====================================================
 note bottom of Customer
-  Customer, Cart, Order, dan ReadingTrial
-  saling terhubung lewat atribut customerId
+  Cart, Order, and ReadingTrial refer to
+  customers by customerId, not object links.
 end note
-
 note right of CatalogClient
-  Dipakai oleh CartService, CustomerProfileService,
-  OrderService, dan ReadingService untuk memanggil
-  admin-service: /api/internal/products, vouchers,
-  membership-plans
+  Reads catalog, voucher, and membership-plan
+  data from admin-service over REST.
 end note
-
-note bottom of Order
-  OrderStatus:
-  PENDING_PAYMENT -> PAID | FAILED | CANCELLED
-  FAILED -> PENDING_PAYMENT
-  PAID -> FULFILLED
-end note
-
 @enduml

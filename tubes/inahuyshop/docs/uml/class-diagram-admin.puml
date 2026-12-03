@@ -1,86 +1,90 @@
-@startuml admin-service
-title Class Diagram - admin-service
+@startuml admin-service-class-diagram
+title Inahuy Shop - Admin Service Class Diagram
 
 skinparam classAttributeIconSize 0
-skinparam shadowing false
 skinparam linetype ortho
-skinparam nodesep 60
-skinparam ranksep 70
-skinparam ArrowColor #333333
-skinparam class {
-  BackgroundColor #FFFFFF
-  BorderColor #444444
-}
+skinparam packageStyle rectangle
+skinparam shadowing false
 hide empty members
 
-' =====================================================
-' LAYER SERVICE  (tiap service diakses lewat 1 Controller REST)
-' =====================================================
-package "Service" #E8F5E9 {
-  class ProductService {
+package "adapter.web" #FFF8E8 {
+  class ProductController <<REST Controller>>
+  class VoucherController <<REST Controller>>
+  class MembershipController <<REST Controller>>
+  class MonitoringController <<REST Controller>>
+}
+
+package "application" #EAF5EA {
+  class ProductService <<Application Service>> {
     + list()
     + get(id)
     + create(type, name, price, category)
     + update(id, name, price, category)
     + deactivate(id)
   }
-  class VoucherService {
+  class VoucherService <<Application Service>> {
     + list()
     + create(code, type, value, validUntil, quota)
     + validate(code)
     + redeem(code)
   }
-  class MembershipService {
+  class MembershipService <<Application Service>> {
     + list()
     + get(id)
     + create(name, price, durationDays, discountPercent)
   }
-  class MonitoringService {
+  class MonitoringService <<Application Service>> {
     + summary()
     + orders()
     + updateOrderStatus(orderId, status)
   }
+  class CustomerOrderClient <<REST Client>> {
+    + fetchSummary()
+    + fetchOrders()
+    + updateStatus(orderId, status)
+  }
+  class BusinessSummary <<record>> {
+    + ordersByStatus : Map<String, Long>
+    + paidRevenue : BigDecimal
+    + activeMembers : long
+  }
+  class OrderView <<record>> {
+    + id : Long
+    + customerId : Long
+    + status : String
+    + total : BigDecimal
+  }
 }
 
-' =====================================================
-' CLIENT KE SERVICE LAIN
-' =====================================================
-class CustomerOrderClient <<REST client>> {
-  + fetchSummary()
-  + fetchOrders()
-  + updateStatus(orderId, status)
-}
-
-' =====================================================
-' DOMAIN
-' =====================================================
-package "Domain" #E3F2FD {
-
-  abstract class Product {
+package "domain" #EAF2FA {
+  abstract class Product <<Entity>> {
     - id : Long
     - name : String
     - price : BigDecimal
     - category : String
-    - status : ACTIVE | INACTIVE
+    - status : ProductStatus
     + update(name, price, category)
     + deactivate()
     + ensurePurchasable()
-    + {abstract} deliveryType()
+    + deliveryType()
   }
-  class EbookProduct {
-    deliveryType = PDF_READ
+  class EbookProduct <<Entity>>
+  class TemplateProduct <<Entity>>
+  class DesignAssetProduct <<Entity>>
+  enum ProductStatus {
+    ACTIVE
+    INACTIVE
   }
-  class TemplateProduct {
-    deliveryType = DOWNLOAD_ZIP
+  enum ProductType {
+    EBOOK
+    TEMPLATE
+    DESIGN_ASSET
+    + create(name, price, category) : Product
   }
-  class DesignAssetProduct {
-    deliveryType = DOWNLOAD_ZIP
-  }
-
-  class Voucher {
+  class Voucher <<Entity>> {
     - id : Long
     - code : String
-    - type : PERCENT | FIXED
+    - type : VoucherType
     - discountValue : BigDecimal
     - validUntil : Instant
     - quota : int
@@ -89,42 +93,55 @@ package "Domain" #E3F2FD {
     + redeem(now)
     + discountFor(subtotal)
   }
-
-  class MembershipPlan {
+  enum VoucherType {
+    PERCENT
+    FIXED
+    + apply(total, value) : BigDecimal
+  }
+  class MembershipPlan <<Entity>> {
     - id : Long
     - name : String
     - price : BigDecimal
     - durationDays : int
     - discountPercent : int
   }
+  interface ProductRepository <<Port>>
+  interface VoucherRepository <<Port>>
+  interface MembershipPlanRepository <<Port>>
 }
 
-' =====================================================
-' RELASI (hanya yang inti)
-' =====================================================
-ProductService    -down-> Product
-VoucherService    -down-> Voucher
-MembershipService -down-> MembershipPlan
-MonitoringService -down-> CustomerOrderClient
+package "adapter.persistence" #F3EDFA {
+  class JpaProductRepository <<Persistence Adapter>>
+  class JpaVoucherRepository <<Persistence Adapter>>
+  class JpaMembershipPlanRepository <<Persistence Adapter>>
+}
+
+ProductController --> ProductService
+VoucherController --> VoucherService
+MembershipController --> MembershipService
+MonitoringController --> MonitoringService
+
+ProductService --> ProductRepository
+ProductService ..> ProductType : creates
+VoucherService --> VoucherRepository
+MembershipService --> MembershipPlanRepository
+MonitoringService --> CustomerOrderClient
+CustomerOrderClient ..> BusinessSummary
+CustomerOrderClient ..> OrderView
 
 Product <|-- EbookProduct
 Product <|-- TemplateProduct
 Product <|-- DesignAssetProduct
+Product --> ProductStatus
+Voucher --> VoucherType
+ProductType ..> Product : creates
 
-' urutan horizontal service
-ProductService -[hidden]right- VoucherService
-VoucherService -[hidden]right- MembershipService
-MembershipService -[hidden]right- MonitoringService
+JpaProductRepository ..|> ProductRepository
+JpaVoucherRepository ..|> VoucherRepository
+JpaMembershipPlanRepository ..|> MembershipPlanRepository
 
 note right of CustomerOrderClient
-  Memanggil customer-service (REST):
-  /api/internal/orders/...
+  Calls customer-service internal order
+  summary, list, and status endpoints.
 end note
-
-note bottom of Voucher
-  Endpoint /api/internal/* milik
-  Product, Voucher, MembershipPlan
-  dipanggil oleh customer-service
-end note
-
 @enduml
