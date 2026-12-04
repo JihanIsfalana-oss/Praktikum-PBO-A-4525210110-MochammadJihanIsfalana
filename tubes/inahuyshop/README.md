@@ -32,6 +32,7 @@ Masing-masing service memiliki lapisan adapter web, application, domain, serta a
 
 ```text
 inahuyshop/
+├── .mvn/
 ├── admin-service/
 │   └── src/
 │       ├── main/java/shop/inahuy/admin/
@@ -50,11 +51,17 @@ inahuyshop/
 │   ├── diagrams/
 │   │   ├── class-diagram-admin.puml
 │   │   └── class-diagram-customer.puml
+│   │   └── erd-admin.puml
+│   │   └── erd-customer.puml
 │   └── postman/
 │       ├── Inahuy Shop API.postman_environment.json
 │       └── Tubes_InahuyShop_Ecommerce_Product_Digital.postman_collection.json
+├── images/
+├── .gitignore
 ├── mvnw
-└── pom.xml
+├── mvnw.cmd
+├── pom.xml
+└── README.md
 ```
 
 ## II. Instalasi
@@ -94,6 +101,7 @@ mysql -u root
 ```
 
 lalu, pada terminal MySQL/MariaDB, jalankan Query berikut:
+
 ```sql
 CREATE USER 'admin_service'@'localhost' IDENTIFIED BY 'password_admin';
 
@@ -211,8 +219,6 @@ mvn clean test
 
 ## IV. Endpoint
 
-### IV.I. Tabel Endpoint
-
 URL di bawah memakai host dan port lokal default. Ganti nilai ID atau kode dengan data yang sesuai saat menguji. Contoh JSON merupakan contoh representatif. ID dan nilai tertentu dapat berubah sesuai isi database.
 
 | Method | URL                                                           | Deskripsi                                                                                                                     | Hasil                                                                                                                                                                                                                                                                 |
@@ -259,9 +265,20 @@ URL di bawah memakai host dan port lokal default. Ganti nilai ID atau kode denga
 Sumber diagram PlantUML yang tersedia:
 
 - [Class Diagram Admin Service](docs/diagrams/class-diagram-admin.puml)
+
+## ![Class Diagram Admin 1](./images/admin-class-diagram-1.png)
+
+![Class Diagram Admin 1](./images/admin-class-diagram-2.png)
+
+---
+
 - [Class Diagram Customer Service](docs/diagrams/class-diagram-customer.puml)
 
-> **Placeholder gambar class diagram**
+## ![Class Diagram Admin 1](./images/customer-class-diagram-1.png)
+
+## ![Class Diagram Admin 1](./images/customer-class-diagram-2.png)
+
+![Class Diagram Admin 1](./images/customer-class-diagram-3.png)
 
 ## VII. Tim Pengembang
 
