@@ -1,4 +1,4 @@
-# TUGAS BESAR PRAKTIKUM PBO A - INAHUYSHOP E-COMMERCE PRODUK DIGITAL
+# **TUGAS BESAR PRAKTIKUM PBO A - INAHUYSHOP E-COMMERCE PRODUK DIGITAL**
 
 ## I. Penjelasan Project
 
@@ -70,16 +70,16 @@ inahuyshop/
 
 - Git & Github
 - Java 25
-- MySQL/MariaDB (XAMPP)
+- MySQL/MariaDB | 10.4.28-MariaDB (XAMPP)
 - Apache Maven 4.0.0-rc-7
 - Postman Web
 - Postman Extensions VSCode
 
 ### II.II. Setup Project
 
-#### II.II.I. Clone Repository / Spring.io
+#### II.II.I. Clone Repository
 
-Clone repository kelompok dan masuk ke direktori project. Tidak perlu membuat project baru melalui Spring Initializr.
+Clone repository kelompok dan masuk ke direktori project.
 
 ```bash
 git clone https://github.com/JihanIsfalana-oss/Praktikum-PBO-A-4525210110-MochammadJihanIsfalana.git
@@ -258,7 +258,17 @@ URL di bawah memakai host dan port lokal default. Ganti nilai ID atau kode denga
 
 ## V. Entity Relationship Diagram (ERD)
 
-> **Placeholder ERD**
+Sumber diagram Draw.io yang tersedia:
+
+- [ERD Admin Service](./docs/diagrams/erd-admin.drawio)
+
+![ERD Admin](./images/erd-admin.png)
+
+---
+
+- [ERD Customer Service](./docs/diagrams/erd-customer.drawio)
+
+![ERD Customer](./images/erd-customer.png)
 
 ## VI. Class Diagram
 
