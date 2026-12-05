@@ -8,194 +8,2128 @@
   },
   "item": [
     {
-      "name": "all-products",
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "name": "cache-control",
-            "sortOrder": 2,
-            "infoTitle": "We recommend using this header",
-            "info": "Postman added \"Cache-Control: no-cache\" as a precautionary measure to prevent the server from returning stale response when one makes repeated requests.\n\nYou can remove this header in the app settings or enter a new one with a different value.",
-            "allowedToToggle": false,
-            "disableEdit": true,
-            "previewSettingsLink": "Go to settings",
-            "key": "Cache-Control",
-            "value": "no-cache",
-            "system": true,
-            "type": "text",
-            "id": 0
-          },
-          {
-            "name": "postman-token",
-            "sortOrder": 3,
-            "infoTitle": "We recommend using this header",
-            "info": "The Postman-Token header appends a random UUID to every outgoing request. Postman adds this header for API developers to better debug requests sent and to ensure separate requests appear distinct to the receiving server.\n\nYou can remove this header in the app settings.",
-            "allowedToToggle": false,
-            "disableEdit": true,
-            "previewSettingsLink": "Go to settings",
-            "key": "Postman-Token",
-            "value": "<calculated when request is sent>",
-            "system": true,
-            "type": "text",
-            "id": 1
-          },
-          {
-            "name": "host",
-            "sortOrder": 6,
-            "infoTitle": "We recommend using this header",
-            "info": "The Host header is added to identify the domain name for which a request is being sent to the server. This header is implicitly sent by every HTTP client.\n\nYou can remove the header or enter a new one with a different value. It is most likely that without this header, your request will return an HTTP 400 error.",
-            "allowedToToggle": true,
-            "disableEdit": true,
-            "key": "Host",
-            "value": "<calculated when request is sent>",
-            "system": true,
-            "type": "text",
-            "id": 2,
-            "disabled": true
-          },
-          {
-            "name": "user-agent",
-            "sortOrder": 7,
-            "infoTitle": "We recommend using this header",
-            "info": "The User-Agent header is added to help the server identify Postman as the HTTP requesting application or client.\n\nIt is recommended that this header be sent, but you can remove the header or enter a new one with a different value.",
-            "allowedToToggle": true,
-            "disableEdit": true,
-            "key": "User-Agent",
-            "value": "PostmanRuntime/7.56.3",
-            "system": true,
-            "type": "text",
-            "id": 3
-          },
-          {
-            "name": "accept",
-            "sortOrder": 8,
-            "infoTitle": "We recommend using this header",
-            "info": "The \"Accept: */*\" header is added to tell the server that Postman can understand and process all forms of response content types.\n\nIt is recommended that this header be sent, but you can remove the header or enter a new one with a different value.",
-            "allowedToToggle": true,
-            "disableEdit": true,
-            "key": "Accept",
-            "value": "*/*",
-            "system": true,
-            "type": "text",
-            "id": 4,
-            "disabled": true
-          },
-          {
-            "name": "accept-encoding",
-            "sortOrder": 9,
-            "infoTitle": "We recommend using this header",
-            "info": "The Accept-Encoding header is added to indicate to the server that Postman HTTP client supports a defined list of content-encoding or compression algorithms as response.\n\nYou can remove the header or enter a new one with a different value. Doing that may not accurately render the response within the app.",
-            "allowedToToggle": true,
-            "disableEdit": true,
-            "key": "Accept-Encoding",
-            "value": "gzip, deflate, br",
-            "system": true,
-            "type": "text",
-            "id": 5
-          },
-          {
-            "name": "connection",
-            "sortOrder": 10,
-            "infoTitle": "We recommend using this header",
-            "info": "Postman added the Connection header to indicate the server to keep the underlying network connection open once the current response is received. This allows Postman to reuse the same connection for faster response times in subsequent requests to the same server.\n\nYou can remove this header or enter a new one with a different value, such as `Connection: Close` to control this behaviour.",
-            "allowedToToggle": true,
-            "disableEdit": true,
-            "key": "Connection",
-            "value": "keep-alive",
-            "system": true,
-            "type": "text",
-            "id": 6
-          },
-          {
-            "key": "Accept",
-            "value": "application/json",
-            "type": "text",
-            "id": 7
-          },
-          {
-            "key": "Host",
-            "value": "localhost:8081",
-            "type": "text",
-            "id": 8
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/admin/products",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "admin",
-            "products"
+      "name": "admin-api-testing",
+      "id": "a7608fbd-0aa5-4f65-b2d7-98c0a24e2ab8",
+      "item": [
+        {
+          "name": "product-requests",
+          "id": "49d74a76-92bc-4f43-9e0a-cc7992d36868",
+          "item": [
+            {
+              "name": "create-product",
+              "id": "107161dc-2454-4d83-b5c4-105c35b19e5e",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"EBOOK\",\n  \"name\": \"Runner Test Product\",\n  \"price\": 30000,\n  \"category\": \"Testing\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/admin/products",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "products"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status 201 Created\", function () {",
+                      "    pm.response.to.have.status(201);",
+                      "});",
+                      "pm.environment.set(\"createdProductId\", pm.response.json().id);"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "response": [],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              }
+            },
+            {
+              "name": "edit-product",
+              "id": "06573132-38d3-439f-abc8-e78eb6d6e7c4",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"EBOOK\",\n  \"name\": \"Runner Test Product Revised\",\n  \"price\": 35000,\n  \"category\": \"Testing\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/admin/products/{{createdProductId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "products",
+                    "{{createdProductId}}"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status 200 OK\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "response": [],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              }
+            },
+            {
+              "name": "all-products",
+              "id": "3404846d-0b03-43c1-a941-72d03228a3b0",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Host",
+                    "value": "localhost:8081"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/admin/products",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "products"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status 200 OK\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "response": [],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              }
+            },
+            {
+              "name": "get-created-product",
+              "id": "4eb2e8c3-6032-4290-a9ca-3d9de8eb8df3",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/admin/products/{{createdProductId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "products",
+                    "{{createdProductId}}"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status 200 OK\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "response": [],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              }
+            },
+            {
+              "name": "communication-per-services-all-products",
+              "id": "dc82bae0-48b5-4ea7-9fe8-802d6f33d6d9",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/internal/products",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "internal",
+                    "products"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status 200 OK\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "response": [],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              }
+            },
+            {
+              "name": "communication-per-services-specific-product",
+              "id": "4b91c794-7235-45cc-8331-83427d7d1921",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/internal/products/{{prodEbook}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "internal",
+                    "products",
+                    "{{prodEbook}}"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status 200 OK\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "response": [],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              }
+            },
+            {
+              "name": "get-product-not-found",
+              "id": "1c667058-2b2f-416b-8782-0ef930d576b7",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/admin/products/{{prodMissing}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "products",
+                    "{{prodMissing}}"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status 404 Not Found\", function () {",
+                      "    pm.response.to.have.status(404);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "create-product-invalid-type",
+              "id": "ce7bd1a9-28a2-41e2-8280-56b651dcac2b",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"BUKU_FISIK\",\n  \"name\": \"Tidak Valid\",\n  \"price\": 30000,\n  \"category\": \"Umum\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/admin/products",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "products"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status 400 Bad Request\", function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "delete-product",
+              "id": "aa56cf79-ffb3-49fe-9951-3006bdb44ae5",
+              "request": {
+                "method": "DELETE",
+                "url": {
+                  "raw": "{{baseUrl}}/api/admin/products/{{createdProductId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "products",
+                    "{{createdProductId}}"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status 200 OK\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "pm.test(\"Produk dinonaktifkan, bukan dihapus permanen\", function () {",
+                      "    pm.expect(pm.response.json().status).to.eql(\"INACTIVE\");",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "response": [],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              }
+            }
           ]
         },
-        "description": "API Specification _GET {{baseUrl}}/api/admin/products_ ini berfungsi untuk melihat seluruh isi Produk yang ada pada sistem InahuyShop (pada service admin).\n\nnb: _baseUrl_ diisi dengan [<b>http://localhost:8081</b>](http://localhost:8081) pada environment postman Admin Service."
-      },
-      "response": [
         {
-          "name": "all-products",
-          "originalRequest": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json",
-                "type": "text",
-                "id": 7
+          "name": "membership-requests",
+          "id": "2e09c308-6ba7-48d9-a30e-1fe5d16f2b5b",
+          "item": [
+            {
+              "name": "all-memberships-available",
+              "id": "0623db8c-3098-4381-9fc5-1389ac2f54c9",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/admin/membership-plans",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "membership-plans"
+                  ]
+                }
               },
-              {
-                "key": "Host",
-                "value": "localhost:8081",
-                "type": "text",
-                "id": 8
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/admin/products",
-              "host": [
-                "{{baseUrl}}"
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status 200 OK\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
               ],
-              "path": [
-                "api",
-                "admin",
-                "products"
-              ]
+              "response": [],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              }
+            },
+            {
+              "name": "add-membership-plans",
+              "id": "385d97e4-093d-4b18-b0c9-3a70587f6b8c",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Runner Membership {{$timestamp}}\",\n  \"price\": 30000,\n  \"durationDays\": 30,\n  \"discountPercent\": 10\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/admin/membership-plans",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "membership-plans"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status 201 Created\", function () {",
+                      "    pm.response.to.have.status(201);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "response": [],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              }
+            },
+            {
+              "name": "communication-per-services-specific-membership",
+              "id": "fe45aa4f-24fd-4079-8551-ee6cfbab4699",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/internal/membership-plans/{{planId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "internal",
+                    "membership-plans",
+                    "{{planId}}"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status 200 OK\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "response": [],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              }
             }
-          },
-          "status": "OK",
-          "code": 200,
-          "_postman_previewlanguage": "JSON",
-          "header": [
+          ]
+        },
+        {
+          "name": "voucher-requests",
+          "id": "0ff259db-1022-4c49-b176-f39e5b3cebd9",
+          "item": [
             {
-              "key": "Content-Type",
-              "value": "application/json",
-              "type": "text"
+              "name": "all-vouchers-available",
+              "id": "abf52bcd-1ce4-402c-90e8-7d69d5cfe66f",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/admin/vouchers",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "vouchers"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status 200 OK\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "response": [],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              }
             },
             {
-              "key": "Content-Length",
-              "value": "1149",
-              "type": "text"
+              "name": "add-vouchers",
+              "id": "7020c668-821a-4235-87f8-157598728ab3",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"code\": \"UJI20\",\n  \"type\": \"PERCENT\",\n  \"discountValue\": 20,\n  \"validUntil\": \"2030-12-31T23:59:59Z\",\n  \"quota\": 100\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/admin/vouchers",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "vouchers"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status 201 Created\", function () {",
+                      "    pm.response.to.have.status(201);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "response": [],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              }
             },
             {
-              "key": "Date",
-              "value": "Mon, 30 Nov 2026 04:24:47 GMT",
-              "type": "text"
+              "name": "communication-per-services-specific-voucher",
+              "id": "68ce283d-168d-411b-8990-0f5f9f0e453a",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/internal/vouchers/UJI20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "internal",
+                    "vouchers",
+                    "UJI20"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status 200 OK\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "pm.environment.set(\"voucherUsedCount\", pm.response.json().usedCount);"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "response": [],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              }
             },
             {
-              "key": "Keep-Alive",
-              "value": "timeout=60",
-              "type": "text"
+              "name": "communication-per-services-redeem-voucher",
+              "id": "87c3b5dc-6ddc-4849-8e20-6c6157217f3f",
+              "request": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{baseUrl}}/api/internal/vouchers/UJI20/redeem",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "internal",
+                    "vouchers",
+                    "UJI20",
+                    "redeem"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status 200 OK\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "pm.test(\"usedCount bertambah satu\", function () {",
+                      "    pm.expect(pm.response.json().usedCount).to.eql(Number(pm.environment.get(\"voucherUsedCount\")) + 1);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "response": [],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              }
             },
             {
-              "key": "Connection",
-              "value": "keep-alive",
-              "type": "text"
+              "name": "voucher-expired",
+              "id": "3cb20832-c3ec-4dc4-b182-78ac3f827dbe",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/internal/vouchers/KEDALUWARSA",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "internal",
+                    "vouchers",
+                    "KEDALUWARSA"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status 422 Unprocessable Entity\", function () {",
+                      "    pm.response.to.have.status(422);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "response": []
             }
-          ],
-          "cookie": [],
-          "body": "[\n    {\n        \"id\": 1,\n        \"name\": \"Panduan Dasar OOP Java\",\n        \"price\": 75000,\n        \"category\": \"Pemrograman\",\n        \"status\": \"ACTIVE\",\n        \"deliveryType\": \"PDF_READ\"\n    },\n    {\n        \"id\": 2,\n        \"name\": \"Ringkasan Arsitektur MVC\",\n        \"price\": 60000,\n        \"category\": \"Pemrograman\",\n        \"status\": \"ACTIVE\",\n        \"deliveryType\": \"PDF_READ\"\n    },\n    {\n        \"id\": 3,\n        \"name\": \"Microservices with Java\",\n        \"price\": 120000,\n        \"category\": \"Pemrograman\",\n        \"status\": \"ACTIVE\",\n        \"deliveryType\": \"PDF_READ\"\n    },\n    {\n        \"id\": 4,\n        \"name\": \"Mahir Pemrograman PHP\",\n        \"price\": 43500,\n        \"category\": \"Pemrograman\",\n        \"status\": \"ACTIVE\",\n        \"deliveryType\": \"PDF_READ\"\n    },\n    {\n        \"id\": 5,\n        \"name\": \"Template Laporan Keuangan\",\n        \"price\": 45000,\n        \"category\": \"Bisnis\",\n        \"status\": \"ACTIVE\",\n        \"deliveryType\": \"DOWNLOAD_ZIP\"\n    },\n    {\n        \"id\": 6,\n        \"name\": \"Template Seminar Proposal\",\n        \"price\": 55000,\n        \"category\": \"Bisnis\",\n        \"status\": \"ACTIVE\",\n        \"deliveryType\": \"DOWNLOAD_ZIP\"\n    },\n    {\n        \"id\": 7,\n        \"name\": \"Template Proposal Usaha\",\n        \"price\": 55000,\n        \"category\": \"Bisnis\",\n        \"status\": \"INACTIVE\",\n        \"deliveryType\": \"DOWNLOAD_ZIP\"\n    },\n    {\n        \"id\": 8,\n        \"name\": \"Paket Ikon Minimalis\",\n        \"price\": 120000,\n        \"category\": \"Desain\",\n        \"status\": \"ACTIVE\",\n        \"deliveryType\": \"DOWNLOAD_ZIP\"\n    },\n    {\n        \"id\": 9,\n        \"name\": \"Paket Mockup Kemasan\",\n        \"price\": 150000,\n        \"category\": \"Desain\",\n        \"status\": \"ACTIVE\",\n        \"deliveryType\": \"DOWNLOAD_ZIP\"\n    }\n]"
+          ]
+        },
+        {
+          "name": "monitoring-requests",
+          "id": "6ca84f1e-fcdf-45bf-b6ce-7af277d235c5",
+          "item": [
+            {
+              "name": "monitoring-summary",
+              "id": "5755b911-0252-4215-a30b-7dacacfaec97",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/admin/monitoring/summary",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "monitoring",
+                    "summary"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status 200 OK\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "response": [],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              }
+            },
+            {
+              "name": "list-orders",
+              "id": "21b4500a-50ef-403d-b84b-d6f8d63d713a",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/api/admin/orders",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "orders"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status 200 OK\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "response": [],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              }
+            },
+            {
+              "name": "change-order-status",
+              "id": "aac44093-2072-4386-a76c-d0803ef7f925",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"CANCELLED\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/admin/orders/{{orderId}}/status",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "orders",
+                    "{{orderId}}",
+                    "status"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Pesanan PAID tidak dapat diubah dari monitoring\", function () {",
+                      "    pm.response.to.have.status(409);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "response": [],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              }
+            },
+            {
+              "name": "change-status-invalid",
+              "id": "0efeceb8-d490-49a7-9494-9b1c20186de8",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"BAHAYA\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/admin/orders/{{orderId}}/status",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "orders",
+                    "{{orderId}}",
+                    "status"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status 400 Bad Request\", function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "change-status-not-found",
+              "id": "078fd5e5-f70e-4daf-b2fb-7285e13ccc54",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"CANCELLED\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/admin/orders/9999/status",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "orders",
+                    "9999",
+                    "status"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status 404 Not Found\", function () {",
+                      "    pm.response.to.have.status(404);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "customer-api-testing",
+      "id": "c2c89dd1-eb16-4720-b39f-479ad7afb8cf",
+      "item": [
+        {
+          "name": "cart-requests",
+          "id": "fd281f47-ce84-4711-a451-99294dbfcd97",
+          "item": [
+            {
+              "name": "add-ebook-to-cart",
+              "id": "359bb968-7d2f-4ba4-9ecd-d58451ba52b5",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"productId\": {{prodEbook}}\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrlCust}}/api/customers/{{customerId}}/cart/items",
+                  "host": [
+                    "{{baseUrlCust}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers",
+                    "{{customerId}}",
+                    "cart",
+                    "items"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status 201 Created\", function () {",
+                      "    pm.response.to.have.status(201);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "response": [],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              }
+            },
+            {
+              "name": "get-cart",
+              "id": "0d5471b9-4dd7-4e71-8f09-ccf35ed8b122",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrlCust}}/api/customers/{{customerId}}/cart",
+                  "host": [
+                    "{{baseUrlCust}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers",
+                    "{{customerId}}",
+                    "cart"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status 200 OK\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "add-template-to-cart",
+              "id": "ce8cd781-ea5d-447d-8b99-b379623ececa",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"productId\": {{prodTemplate}}\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrlCust}}/api/customers/{{customerId}}/cart/items",
+                  "host": [
+                    "{{baseUrlCust}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers",
+                    "{{customerId}}",
+                    "cart",
+                    "items"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status 201 Created\", function () {",
+                      "    pm.response.to.have.status(201);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "add-inactive-to-cart",
+              "id": "cdc4af5e-f684-46b6-bf72-a75aa41cfbdd",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"productId\": {{prodInactive}}\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrlCust}}/api/customers/{{customerId}}/cart/items",
+                  "host": [
+                    "{{baseUrlCust}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers",
+                    "{{customerId}}",
+                    "cart",
+                    "items"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status 409 Conflict\", function () {",
+                      "    pm.response.to.have.status(409);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "add-missing-to-cart",
+              "id": "f12ed4b2-d9a9-4c29-92d4-3eecb3989c71",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"productId\": {{prodMissing}}\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrlCust}}/api/customers/{{customerId}}/cart/items",
+                  "host": [
+                    "{{baseUrlCust}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers",
+                    "{{customerId}}",
+                    "cart",
+                    "items"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status 404 Not Found\", function () {",
+                      "    pm.response.to.have.status(404);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "add-to-cart-customer-not-found",
+              "id": "f3795d88-0b40-4173-b8c5-f98b6655e2cf",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"productId\": {{prodEbook}}\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrlCust}}/api/customers/999/cart/items",
+                  "host": [
+                    "{{baseUrlCust}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers",
+                    "999",
+                    "cart",
+                    "items"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status 404 Not Found\", function () {",
+                      "    pm.response.to.have.status(404);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "catalog-requests",
+          "id": "5f2df9d0-5572-425a-9141-8d3a8f79a9b8",
+          "item": [
+            {
+              "name": "all-products-in-catalog",
+              "id": "f7168141-3239-48c3-aa5f-69a2daa40e18",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrlCust}}/api/catalog/products",
+                  "host": [
+                    "{{baseUrlCust}}"
+                  ],
+                  "path": [
+                    "api",
+                    "catalog",
+                    "products"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status 200 OK\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "pm.test(\"Produk nonaktif tidak tampil\", function () {",
+                      "    const ids = pm.response.json().map(p => p.id);",
+                      "    pm.expect(ids).to.not.include(parseInt(pm.environment.get(\"prodInactive\"), 10));",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "response": [],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              }
+            }
+          ]
+        },
+        {
+          "name": "customer-requests",
+          "id": "09894e2c-32e1-43a2-bd15-c22861789523",
+          "item": [
+            {
+              "name": "create-customer",
+              "id": "42af512b-6cb2-4a60-98f7-ff0feb75cb70",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Pelanggan Uji\",\n  \"email\": \"uji-{{$timestamp}}@contoh.test\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrlCust}}/api/customers",
+                  "host": [
+                    "{{baseUrlCust}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status 201 Created\", function () {",
+                      "    pm.response.to.have.status(201);",
+                      "});",
+                      "pm.environment.set(\"newCustomerId\", pm.response.json().id);",
+                      "pm.environment.set(\"newCustomerEmail\", pm.response.json().email);"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "create-customer-duplicate-email",
+              "id": "10ce6ad6-9df2-4567-9505-aa7f0b6cd063",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Budi Lagi\",\n  \"email\": \"{{newCustomerEmail}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrlCust}}/api/customers",
+                  "host": [
+                    "{{baseUrlCust}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status 409 Conflict\", function () {",
+                      "    pm.response.to.have.status(409);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "create-customer-invalid",
+              "id": "475d27a8-c76b-4444-8481-7369421a0a10",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"\",\n  \"email\": \"bukan-email\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrlCust}}/api/customers",
+                  "host": [
+                    "{{baseUrlCust}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status 400 Bad Request\", function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "get-customer",
+              "id": "5f13c860-1975-4905-a36e-d2cb3845c724",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrlCust}}/api/customers/{{customerId}}",
+                  "host": [
+                    "{{baseUrlCust}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers",
+                    "{{customerId}}"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status 200 OK\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "update-customer",
+              "id": "8e48b6f8-a283-420c-915a-9fca87137722",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Pelanggan Uji Revisi\",\n  \"email\": \"uji-revisi-{{$timestamp}}@contoh.test\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrlCust}}/api/customers/{{newCustomerId}}",
+                  "host": [
+                    "{{baseUrlCust}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers",
+                    "{{newCustomerId}}"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status 200 OK\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "activate-membership",
+              "id": "81bf4039-f366-42e7-8066-2eec98834f6a",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"planId\": {{planId}}\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrlCust}}/api/customers/{{newCustomerId}}/membership",
+                  "host": [
+                    "{{baseUrlCust}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers",
+                    "{{newCustomerId}}",
+                    "membership"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status 200 OK\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "get-customer-not-found",
+              "id": "3a3c1350-4e9f-4e45-abb6-6be77ef87dbd",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrlCust}}/api/customers/999",
+                  "host": [
+                    "{{baseUrlCust}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers",
+                    "999"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status 404 Not Found\", function () {",
+                      "    pm.response.to.have.status(404);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "communication-order-requests",
+          "description": "Endpoint komunikasi internal yang dipanggil oleh admin-service. Folder ini bukan untuk operator; rute internal memakai /api/internal/*.",
+          "id": "a42bb02b-aa5f-4a3e-b7c5-61eabbe73ac7",
+          "item": [
+            {
+              "name": "internal-orders-summary",
+              "id": "569b9b6d-5d60-433a-8c03-549af5ada3de",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrlCust}}/api/internal/orders/summary",
+                  "host": [
+                    "{{baseUrlCust}}"
+                  ],
+                  "path": [
+                    "api",
+                    "internal",
+                    "orders",
+                    "summary"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status 200 OK\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "internal-orders-list",
+              "id": "fcf5b79e-84fe-4da9-abbd-2d4461cf66c5",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrlCust}}/api/internal/orders",
+                  "host": [
+                    "{{baseUrlCust}}"
+                  ],
+                  "path": [
+                    "api",
+                    "internal",
+                    "orders"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status 200 OK\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "internal-change-status",
+              "id": "ab142481-125e-4be1-9e4e-92212a4112d5",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"CANCELLED\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrlCust}}/api/internal/orders/{{orderId}}/status",
+                  "host": [
+                    "{{baseUrlCust}}"
+                  ],
+                  "path": [
+                    "api",
+                    "internal",
+                    "orders",
+                    "{{orderId}}",
+                    "status"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status 409 Conflict setelah pembayaran\", function () {",
+                      "    pm.response.to.have.status(409);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "order-requests",
+          "id": "38489eb9-b37e-4516-aa73-0636c998b02b",
+          "item": [
+            {
+              "name": "checkout-with-voucher",
+              "id": "b9470041-4534-4b74-9f9e-56dddc9be2d0",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"voucherCode\": \"DISKON10\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrlCust}}/api/customers/{{customerId}}/orders",
+                  "host": [
+                    "{{baseUrlCust}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers",
+                    "{{customerId}}",
+                    "orders"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status 201 Created\", function () {",
+                      "    pm.response.to.have.status(201);",
+                      "});",
+                      "pm.environment.set(\"orderId\", pm.response.json().id);"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "checkout-empty-cart",
+              "id": "2fdbcd74-5b69-4ae4-bcd2-b59f8858ead3",
+              "request": {
+                "method": "POST",
+                "url": {
+                  "raw": "{{baseUrlCust}}/api/customers/{{customerId}}/orders",
+                  "host": [
+                    "{{baseUrlCust}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers",
+                    "{{customerId}}",
+                    "orders"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status 409 Conflict\", function () {",
+                      "    pm.response.to.have.status(409);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "pay-unknown-method",
+              "id": "5ac6fed9-dc13-4bce-9b03-1804d33feabd",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"method\": \"CRYPTO\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrlCust}}/api/customers/{{customerId}}/orders/{{orderId}}/pay",
+                  "host": [
+                    "{{baseUrlCust}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers",
+                    "{{customerId}}",
+                    "orders",
+                    "{{orderId}}",
+                    "pay"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status 400 Bad Request\", function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "pay-order",
+              "id": "577782bf-fec2-4d5e-80dd-bc1c0b2eb77d",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"method\": \"EWALLET\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrlCust}}/api/customers/{{customerId}}/orders/{{orderId}}/pay",
+                  "host": [
+                    "{{baseUrlCust}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers",
+                    "{{customerId}}",
+                    "orders",
+                    "{{orderId}}",
+                    "pay"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status 200 OK\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "pm.test(\"Status pesanan PAID\", function () {",
+                      "    pm.expect(pm.response.json().status).to.eql(\"PAID\");",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "pay-order-again",
+              "id": "27036e1d-357c-4a4b-8f9d-680dd70647b5",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"method\": \"EWALLET\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrlCust}}/api/customers/{{customerId}}/orders/{{orderId}}/pay",
+                  "host": [
+                    "{{baseUrlCust}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers",
+                    "{{customerId}}",
+                    "orders",
+                    "{{orderId}}",
+                    "pay"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status 409 Conflict\", function () {",
+                      "    pm.response.to.have.status(409);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "list-customer-orders",
+              "id": "a3b61663-e01f-4569-9305-fd6bfe6f8ff5",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrlCust}}/api/customers/{{customerId}}/orders",
+                  "host": [
+                    "{{baseUrlCust}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers",
+                    "{{customerId}}",
+                    "orders"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status 200 OK\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "get-order-detail",
+              "id": "8c8ffece-6514-44c6-84aa-e3c547951fe8",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrlCust}}/api/customers/{{customerId}}/orders/{{orderId}}",
+                  "host": [
+                    "{{baseUrlCust}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers",
+                    "{{customerId}}",
+                    "orders",
+                    "{{orderId}}"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status 200 OK\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "reading-requests",
+          "id": "ed4d455c-a5e7-4128-8b90-6ef056c06712",
+          "item": [
+            {
+              "name": "read-ebook-page-1",
+              "id": "a829a066-f773-4f5b-bfdd-2aea7408be7e",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrlCust}}/api/customers/3/reading/{{prodEbook}}/pages/1",
+                  "host": [
+                    "{{baseUrlCust}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers",
+                    "3",
+                    "reading",
+                    "{{prodEbook}}",
+                    "pages",
+                    "1"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status 200 OK\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "read-non-ebook",
+              "id": "b1f7b67a-7f3e-45d4-8575-c494df3ba0dd",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrlCust}}/api/customers/3/reading/{{prodTemplate}}/pages/1",
+                  "host": [
+                    "{{baseUrlCust}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers",
+                    "3",
+                    "reading",
+                    "{{prodTemplate}}",
+                    "pages",
+                    "1"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status 400 Bad Request\", function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "response": []
+            },
+            {
+              "name": "read-page-not-found",
+              "id": "0ebe9f6e-631f-48f0-88fe-ba080316e3f3",
+              "request": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrlCust}}/api/customers/3/reading/{{prodEbook}}/pages/99",
+                  "host": [
+                    "{{baseUrlCust}}"
+                  ],
+                  "path": [
+                    "api",
+                    "customers",
+                    "3",
+                    "reading",
+                    "{{prodEbook}}",
+                    "pages",
+                    "99"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status 400 Bad Request\", function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "response": []
+            }
+          ]
         }
       ]
     }

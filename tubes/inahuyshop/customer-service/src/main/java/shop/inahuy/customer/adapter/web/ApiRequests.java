@@ -9,6 +9,9 @@ public final class ApiRequests {
     private ApiRequests() {
     }
 
+    public record RegisterRequest(@NotBlank String name, @NotBlank @Email String email) {
+    }
+
     public record AddToCartRequest(@NotNull Long productId) {
     }
 

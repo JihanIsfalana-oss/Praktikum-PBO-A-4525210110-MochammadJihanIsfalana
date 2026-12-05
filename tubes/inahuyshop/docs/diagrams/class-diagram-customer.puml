@@ -1,0 +1,227 @@
+@startuml customer-service-class-diagram
+title Inahuy Shop - Customer Service Class Diagram
+
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam packageStyle rectangle
+skinparam shadowing false
+hide empty members
+
+package "adapter.web" #FFF8E8 {
+  class CatalogController <<REST Controller>>
+  class CustomerRegistrationController <<REST Controller>>
+  class CustomerController <<REST Controller>>
+  class CartController <<REST Controller>>
+  class OrderController <<REST Controller>>
+  class ReadingController <<REST Controller>>
+  class InternalOrderController <<REST Controller>>
+}
+
+package "application" #EAF5EA {
+  class CustomerProfileService <<Application Service>> {
+    + register(name, email)
+    + get(id)
+    + updateProfile(id, name, email)
+    + activateMembership(id, planId)
+  }
+  class CartService <<Application Service>>
+  class OrderService <<Application Service>> {
+    + checkout(customerId, voucherCode)
+    + pay(customerId, orderId, method)
+    + getOwned(customerId, orderId)
+    + listForCustomer(customerId)
+    + changeStatus(orderId, next)
+    + countByStatus()
+    + paidRevenue()
+    + activeMembers()
+  }
+  class ReadingService <<Application Service>> {
+    + readPage(customerId, productId, pageNumber)
+  }
+  class CatalogClient <<REST Client>> {
+    + fetchProduct(productId)
+    + fetchCatalog()
+    + fetchVoucher(code)
+    + redeemVoucher(code)
+    + fetchPlan(planId)
+  }
+  class ProductSnapshot <<record>> {
+    + id : Long
+    + name : String
+    + price : BigDecimal
+    + status : String
+    + deliveryType : String
+    + purchasable() : boolean
+  }
+  class VoucherSnapshot <<record>> {
+    + code : String
+    + type : String
+    + discountValue : BigDecimal
+    + validUntil : Instant
+    + quota : int
+    + usedCount : int
+  }
+  class PlanSnapshot <<record>> {
+    + id : Long
+    + name : String
+    + price : BigDecimal
+    + durationDays : int
+    + discountPercent : int
+  }
+}
+
+package "domain" #EAF2FA {
+  class Customer <<Entity>> {
+    - id : Long
+    - name : String
+    - email : String
+    - membershipDiscountPercent : int
+    - membershipValidUntil : Instant
+    + updateProfile(name, email)
+    + activateMembership(percent, validUntil)
+    + membershipDiscountPercentAt(now)
+  }
+  class Cart <<Entity>> {
+    - id : Long
+    - customerId : Long
+    + addItem(productId, name, price, purchasable, deliveryType)
+    + clear()
+    + subtotal()
+  }
+  class CartItem <<Entity>> {
+    - productId : Long
+    - name : String
+    - unitPrice : BigDecimal
+    - deliveryType : String
+  }
+  class Order <<Entity>> {
+    - id : Long
+    - customerId : Long
+    - status : OrderStatus
+    - voucherCode : String
+    - subtotal : BigDecimal
+    - discountAmount : BigDecimal
+    + addItem(productId, name, unitPrice, deliveryType)
+    + applyDiscount(voucherCode, discount)
+    + total()
+    + changeStatus(next)
+  }
+  class OrderItem <<Entity>> {
+    - productId : Long
+    - name : String
+    - unitPrice : BigDecimal
+    - deliveryType : String
+  }
+  enum OrderStatus {
+    PENDING_PAYMENT
+    PAID
+    FAILED
+    CANCELLED
+    FULFILLED
+    + canTransitionTo(next) : boolean
+  }
+  class ReadingPage <<Entity>> {
+    - productId : Long
+    - pageNumber : int
+    - content : String
+  }
+  class ReadingTrial <<Entity>> {
+    - customerId : Long
+    - productId : Long
+    - startedAt : Instant
+    - expiresAt : Instant
+    + isActiveAt(now) : boolean
+  }
+  interface DiscountPolicy <<Strategy>> {
+    + name()
+    + discountFor(subtotal)
+  }
+  class MembershipDiscount <<Strategy>> {
+    - percent : int
+  }
+  class VoucherDiscount <<Strategy>> {
+    - code : String
+    - type : String
+    - value : BigDecimal
+  }
+  class DiscountResolver {
+    + best(subtotal, policies)
+  }
+  interface PaymentProcessor <<Strategy>> {
+    + code()
+    + charge(orderId, amount)
+  }
+  class BankTransferPayment <<Strategy>>
+  class EWalletPayment <<Strategy>>
+
+  interface CustomerRepository <<Port>>
+  interface CartRepository <<Port>>
+  interface OrderRepository <<Port>>
+  interface ReadingPageRepository <<Port>>
+  interface ReadingTrialRepository <<Port>>
+}
+
+package "adapter.persistence" #F3EDFA {
+  class JpaCustomerRepository <<Persistence Adapter>>
+  class JpaCartRepository <<Persistence Adapter>>
+  class JpaOrderRepository <<Persistence Adapter>>
+  class JpaReadingPageRepository <<Persistence Adapter>>
+  class JpaReadingTrialRepository <<Persistence Adapter>>
+}
+
+CustomerRegistrationController --> CustomerProfileService
+CustomerController --> CustomerProfileService
+CartController --> CartService
+OrderController --> OrderService
+ReadingController --> ReadingService
+InternalOrderController --> OrderService
+CatalogController --> CatalogClient
+
+CustomerProfileService --> CustomerRepository
+CustomerProfileService --> CatalogClient
+CartService --> CartRepository
+CartService --> CustomerRepository
+CartService --> CatalogClient
+OrderService --> OrderRepository
+OrderService --> CartRepository
+OrderService --> CustomerRepository
+OrderService --> CatalogClient
+OrderService ..> DiscountResolver
+OrderService ..> PaymentProcessor : selects
+ReadingService --> ReadingTrialRepository
+ReadingService --> ReadingPageRepository
+ReadingService --> OrderRepository
+ReadingService --> CustomerRepository
+ReadingService --> CatalogClient
+
+Cart "1" *-- "0..*" CartItem : items
+Order "1" *-- "0..*" OrderItem : items
+Order --> OrderStatus
+Customer "1" .. "0..1" Cart : customerId
+Customer "1" .. "0..*" Order : customerId
+Customer "1" .. "0..*" ReadingTrial : customerId
+MembershipDiscount ..|> DiscountPolicy
+VoucherDiscount ..|> DiscountPolicy
+DiscountResolver ..> DiscountPolicy : chooses best
+BankTransferPayment ..|> PaymentProcessor
+EWalletPayment ..|> PaymentProcessor
+
+JpaCustomerRepository ..|> CustomerRepository
+JpaCartRepository ..|> CartRepository
+JpaOrderRepository ..|> OrderRepository
+JpaReadingPageRepository ..|> ReadingPageRepository
+JpaReadingTrialRepository ..|> ReadingTrialRepository
+
+CatalogClient ..> ProductSnapshot
+CatalogClient ..> VoucherSnapshot
+CatalogClient ..> PlanSnapshot
+
+note bottom of Customer
+  Cart, Order, and ReadingTrial refer to
+  customers by customerId, not object links.
+end note
+note right of CatalogClient
+  Reads catalog, voucher, and membership-plan
+  data from admin-service over REST.
+end note
+@enduml

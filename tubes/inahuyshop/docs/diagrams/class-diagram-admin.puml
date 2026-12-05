@@ -1,0 +1,147 @@
+@startuml admin-service-class-diagram
+title Inahuy Shop - Admin Service Class Diagram
+
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam packageStyle rectangle
+skinparam shadowing false
+hide empty members
+
+package "adapter.web" #FFF8E8 {
+  class ProductController <<REST Controller>>
+  class VoucherController <<REST Controller>>
+  class MembershipController <<REST Controller>>
+  class MonitoringController <<REST Controller>>
+}
+
+package "application" #EAF5EA {
+  class ProductService <<Application Service>> {
+    + list()
+    + get(id)
+    + create(type, name, price, category)
+    + update(id, name, price, category)
+    + deactivate(id)
+  }
+  class VoucherService <<Application Service>> {
+    + list()
+    + create(code, type, value, validUntil, quota)
+    + validate(code)
+    + redeem(code)
+  }
+  class MembershipService <<Application Service>> {
+    + list()
+    + get(id)
+    + create(name, price, durationDays, discountPercent)
+  }
+  class MonitoringService <<Application Service>> {
+    + summary()
+    + orders()
+    + updateOrderStatus(orderId, status)
+  }
+  class CustomerOrderClient <<REST Client>> {
+    + fetchSummary()
+    + fetchOrders()
+    + updateStatus(orderId, status)
+  }
+  class BusinessSummary <<record>> {
+    + ordersByStatus : Map<String, Long>
+    + paidRevenue : BigDecimal
+    + activeMembers : long
+  }
+  class OrderView <<record>> {
+    + id : Long
+    + customerId : Long
+    + status : String
+    + total : BigDecimal
+  }
+}
+
+package "domain" #EAF2FA {
+  abstract class Product <<Entity>> {
+    - id : Long
+    - name : String
+    - price : BigDecimal
+    - category : String
+    - status : ProductStatus
+    + update(name, price, category)
+    + deactivate()
+    + ensurePurchasable()
+    + deliveryType()
+  }
+  class EbookProduct <<Entity>>
+  class TemplateProduct <<Entity>>
+  class DesignAssetProduct <<Entity>>
+  enum ProductStatus {
+    ACTIVE
+    INACTIVE
+  }
+  enum ProductType {
+    EBOOK
+    TEMPLATE
+    DESIGN_ASSET
+    + create(name, price, category) : Product
+  }
+  class Voucher <<Entity>> {
+    - id : Long
+    - code : String
+    - type : VoucherType
+    - discountValue : BigDecimal
+    - validUntil : Instant
+    - quota : int
+    - usedCount : int
+    + assertUsable(now)
+    + redeem(now)
+    + discountFor(subtotal)
+  }
+  enum VoucherType {
+    PERCENT
+    FIXED
+    + apply(total, value) : BigDecimal
+  }
+  class MembershipPlan <<Entity>> {
+    - id : Long
+    - name : String
+    - price : BigDecimal
+    - durationDays : int
+    - discountPercent : int
+  }
+  interface ProductRepository <<Port>>
+  interface VoucherRepository <<Port>>
+  interface MembershipPlanRepository <<Port>>
+}
+
+package "adapter.persistence" #F3EDFA {
+  class JpaProductRepository <<Persistence Adapter>>
+  class JpaVoucherRepository <<Persistence Adapter>>
+  class JpaMembershipPlanRepository <<Persistence Adapter>>
+}
+
+ProductController --> ProductService
+VoucherController --> VoucherService
+MembershipController --> MembershipService
+MonitoringController --> MonitoringService
+
+ProductService --> ProductRepository
+ProductService ..> ProductType : creates
+VoucherService --> VoucherRepository
+MembershipService --> MembershipPlanRepository
+MonitoringService --> CustomerOrderClient
+CustomerOrderClient ..> BusinessSummary
+CustomerOrderClient ..> OrderView
+
+Product <|-- EbookProduct
+Product <|-- TemplateProduct
+Product <|-- DesignAssetProduct
+Product --> ProductStatus
+Voucher --> VoucherType
+ProductType ..> Product : creates
+
+JpaProductRepository ..|> ProductRepository
+JpaVoucherRepository ..|> VoucherRepository
+JpaMembershipPlanRepository ..|> MembershipPlanRepository
+
+note right of CustomerOrderClient
+  Calls customer-service internal order
+  summary, list, and status endpoints.
+end note
+@enduml
